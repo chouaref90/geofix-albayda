@@ -1270,12 +1270,12 @@ function connexion(mode = '') {
 function bienvenue() {
   if (route()[0] === 'scan' || location.hash.startsWith('#/scan/')) return;
   try { if (sessionStorage.getItem('geofix_bienvenue') === S.moi.id) return; sessionStorage.setItem('geofix_bienvenue', S.moi.id); } catch (e) { return; }
-  const n = k => PAGES[k].n(), h = new Date().getHours(), l = (resp() ? [['affectation', n('affectation'), 'tâche à affecter', 'tâches à affecter'], ['approbation', n('approbation'), 'fiche à approuver', 'fiches à approuver'], ['demandes', n('demandes'), 'problème signalé à la récupération', 'problèmes signalés à la récupération'], ['equipe', n('equipe'), 'compte à activer', 'comptes à activer']]
+  const n = k => PAGES[k].n(), l = (resp() ? [['affectation', n('affectation'), 'tâche à affecter', 'tâches à affecter'], ['approbation', n('approbation'), 'fiche à approuver', 'fiches à approuver'], ['demandes', n('demandes'), 'problème signalé à la récupération', 'problèmes signalés à la récupération'], ['equipe', n('equipe'), 'compte à activer', 'comptes à activer']]
     : dem() ? [['mesdemandes', n('mesdemandes'), 'chariot à récupérer', 'chariots à récupérer']] : [['mestaches', n('mestaches'), 'tâche vous attend', 'tâches vous attendent']]).filter(x => x[1]);
   const rien = resp() ? 'Rien ne vous attend pour le moment.' : dem() ? 'Au parc, scannez l’étiquette d’un chariot pour demander une réparation.' : 'Aucune tâche ne vous attend pour le moment.';
   const d = document.createElement('dialog'); d.id = 'bienvenue'; d.setAttribute('aria-labelledby', 'bv-t');
   d.innerHTML = `<div class="bv-h"><span class="onde"></span><span class="onde"></span><span class="onde"></span><div class="bv-logo"><img data-logo alt="SOS Al Bayda"></div></div>
-    <div class="bv-c"><p class="muted">${new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}</p><h2 id="bv-t">${h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'} ${esc(S.moi.nom)}</h2><p>Bienvenue sur <strong class="gf">GEO<em>FIX</em></strong></p>
+    <div class="bv-c"><p class="muted">${new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}</p><h2 id="bv-t">Bienvenue ${esc(S.moi.nom)}</h2><p>sur <strong class="gf">GEO<em>FIX</em></strong></p>
     ${l.length ? `<div class="bv-l">${l.map(([k, v, a, b]) => `<a href="#/${k}"><b>${v}</b><span>${v > 1 ? b : a}</span></a>`).join('')}</div>` : `<p class="bv-r">${rien}</p>`}<button class="btn p" autofocus>Commencer</button></div><i class="bv-t"></i>`;
   document.body.append(d); poserLogos(); d.addEventListener('close', () => d.remove()); d.onclick = () => d.close(); d.showModal();
   /* se ferme seul au bout de 8 s, sauf si l'utilisateur est en train de le lire (souris dessus) */
