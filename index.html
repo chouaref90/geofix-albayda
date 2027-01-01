@@ -139,6 +139,12 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .anneau text{text-anchor:middle;dominant-baseline:central;font-size:15px;font-weight:700;pointer-events:none}.anneau .tot{font-size:32px;fill:var(--ink)}.anneau .lib{font-size:12px;font-weight:500;fill:var(--muted)}
 tr[data-part] td:first-child{white-space:nowrap}.pt{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}tr[data-part].on td{background:var(--blue-bg)}
 .cols a{color:inherit;text-decoration:none;border-radius:6px;transition:background .2s}.cols a i{transition:filter .2s}.cols a:hover{background:var(--blue-bg)}.cols a:hover i{filter:brightness(1.18)}.cols a:hover span{color:var(--ink);text-decoration:underline}
+#bienvenue{width:min(440px,92vw);text-align:center;overflow:hidden;border-radius:14px}#bienvenue[open]{animation:bv .5s cubic-bezier(.2,.9,.3,1.15) both;display:flex;flex-direction:column}@keyframes bv{from{opacity:0;transform:translateY(26px) scale(.94)}}
+.bv-h{position:relative;height:150px;flex:none;background:#14264E;display:grid;place-items:center;overflow:hidden}.bv-logo{position:relative;background:#fff;border-radius:10px;padding:10px 16px;animation:bv .55s .12s both}.bv-logo img{display:block;width:170px;height:auto}
+.onde{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;border:2px solid #7DB4E6;border-radius:50%;opacity:0;animation:onde 3.3s linear infinite}.onde:nth-child(2){animation-delay:1.1s}.onde:nth-child(3){animation-delay:2.2s}@keyframes onde{0%{transform:scale(.2);opacity:.75}100%{transform:scale(1);opacity:0}}
+.bv-c{padding:20px 24px 24px;display:flex;flex-direction:column;gap:6px;overflow:auto}.bv-c>*{margin:0;animation:bv .45s both}.bv-c>:nth-child(1){animation-delay:.18s}.bv-c>:nth-child(2){animation-delay:.25s}.bv-c>:nth-child(3){animation-delay:.32s}.bv-c>:nth-child(4){animation-delay:.42s}.bv-c>:nth-child(5){animation-delay:.52s}
+.bv-c h2{font-size:24px;line-height:1.25;overflow-wrap:anywhere}.bv-c .gf{font-size:inherit;display:inline}.bv-r{margin-top:10px!important;color:var(--muted)}.bv-l{display:flex;flex-direction:column;gap:8px;margin-top:12px!important}.bv-l a{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--blue-bg);border-radius:8px;padding:9px 14px}.bv-l a:hover span{text-decoration:underline}.bv-l b{font-size:21px;color:var(--navy-2);min-width:30px;text-align:center}
+.bv-c .btn{margin-top:14px;justify-content:center}.bv-t{height:4px;flex:none;background:#C40D1A;transform-origin:left;animation:bvt 8s linear both}.fige .bv-t{visibility:hidden}@keyframes bvt{to{transform:scaleX(0)}}
 .kos{display:flex;flex-wrap:wrap;gap:6px}.kos a{padding:5px 10px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;font-size:13px;text-decoration:none}.kos a.pris{background:var(--blue-bg);color:var(--blue)}
 
 /* ===== Affectation ===== */
@@ -1227,7 +1233,7 @@ const A = {
   async imprimerQR() { $('#print').innerHTML = planches(filtreQR()); const ti = document.title; document.title = 'Codes_QR_GEOFIX'; window.print(); document.title = ti; },
   csvDemandes() { csv('GEOFIX_demandes', [['Demande','Date','N° de parc','Préfecture','Dépôt','Problème','Précisions','Demandeur','Distance du parc (m)','Technicien','Étape','Problème à la récupération','Récupéré le'], ...filtreDemandes().map(d => { const e = eq(d.parc); return [d.numero, fDH(d.cree_le), d.parc, e.prefecture, e.depot, d.probleme, d.details, nom(d.demandeur_id), d.distance_m, d.technicien_id ? nom(d.technicien_id) : '', etape(d)[0], d.reserve, d.recu_le ? fDH(d.recu_le) : '']; })]); },
   viderExemples() { confirmer('Effacer les exemples', 'Les tâches et fiches d’exemple seront supprimées. Le parc, l’historique, l’équipe et ce que vous avez créé restent.', 'Effacer', () => agir(async () => { const d = LocalDB.d; d.taches = d.taches.filter(t => !t.ex); const r = new Set(d.taches.map(t => t.id)); d.fiches = d.fiches.filter(f => r.has(f.tache_id)); d.demandes = d.demandes.filter(x => r.has(x.tache_id)); LocalDB.garder(); }, 'Exemples effacés.')); },
-  async quitter() { if (LIVE) await sb.auth.signOut(); S.moi = null; location.hash = ''; S.histo = []; E = null; S.sel.clear(); try { localStorage.removeItem(CLE + '_moi'); } catch (e) {} connexion(); },
+  async quitter() { try { sessionStorage.removeItem('geofix_bienvenue'); } catch (e) {} if (LIVE) await sb.auth.signOut(); S.moi = null; location.hash = ''; S.histo = []; E = null; S.sel.clear(); try { localStorage.removeItem(CLE + '_moi'); } catch (e) {} connexion(); },
   entrer(b) { entrer(LocalDB.d.profils.find(p => p.id === b.dataset.id)); }, mode() { connexion($('#a-nom') ? '' : 'creer'); }, reessayer() { demarrerLive(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (e.target.closest('a[href]') && b.tagName === 'TR') return; A[b.dataset.a]?.(b); });
@@ -1260,7 +1266,22 @@ function connexion(mode = '') {
     } catch (x) { dire('Connexion impossible. Vérifiez le réseau.', true); } b.disabled = false;
   };
 }
-async function entrer(p) { S.moi = p; try { if (!LIVE) localStorage.setItem(CLE + '_moi', p.id); } catch (e) {} await DB.charger(); S.moi = prof(p.id) || p; $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden'); dessiner(); CARTE.demarrer('carte-barre'); }
+/* Accueil : une fois par ouverture de session, jamais au simple rechargement ni quand on arrive en scannant un chariot */
+function bienvenue() {
+  if (route()[0] === 'scan' || location.hash.startsWith('#/scan/')) return;
+  try { if (sessionStorage.getItem('geofix_bienvenue') === S.moi.id) return; sessionStorage.setItem('geofix_bienvenue', S.moi.id); } catch (e) { return; }
+  const n = k => PAGES[k].n(), h = new Date().getHours(), l = (resp() ? [['affectation', n('affectation'), 'tâche à affecter', 'tâches à affecter'], ['approbation', n('approbation'), 'fiche à approuver', 'fiches à approuver'], ['demandes', n('demandes'), 'problème signalé à la récupération', 'problèmes signalés à la récupération'], ['equipe', n('equipe'), 'compte à activer', 'comptes à activer']]
+    : dem() ? [['mesdemandes', n('mesdemandes'), 'chariot à récupérer', 'chariots à récupérer']] : [['mestaches', n('mestaches'), 'tâche vous attend', 'tâches vous attendent']]).filter(x => x[1]);
+  const rien = resp() ? 'Rien ne vous attend pour le moment.' : dem() ? 'Au parc, scannez l’étiquette d’un chariot pour demander une réparation.' : 'Aucune tâche ne vous attend pour le moment.';
+  const d = document.createElement('dialog'); d.id = 'bienvenue'; d.setAttribute('aria-labelledby', 'bv-t');
+  d.innerHTML = `<div class="bv-h"><span class="onde"></span><span class="onde"></span><span class="onde"></span><div class="bv-logo"><img data-logo alt="SOS Al Bayda"></div></div>
+    <div class="bv-c"><p class="muted">${new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}</p><h2 id="bv-t">${h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'} ${esc(S.moi.nom)}</h2><p>Bienvenue sur <strong class="gf">GEO<em>FIX</em></strong></p>
+    ${l.length ? `<div class="bv-l">${l.map(([k, v, a, b]) => `<a href="#/${k}"><b>${v}</b><span>${v > 1 ? b : a}</span></a>`).join('')}</div>` : `<p class="bv-r">${rien}</p>`}<button class="btn p" autofocus>Commencer</button></div><i class="bv-t"></i>`;
+  document.body.append(d); poserLogos(); d.addEventListener('close', () => d.remove()); d.onclick = () => d.close(); d.showModal();
+  /* se ferme seul au bout de 8 s, sauf si l'utilisateur est en train de le lire (souris dessus) */
+  let t = setTimeout(() => d.close(), 8000); d.onmousemove = e => { if (!e.movementX && !e.movementY) return; clearTimeout(t); d.classList.add('fige'); };
+}
+async function entrer(p) { S.moi = p; try { if (!LIVE) localStorage.setItem(CLE + '_moi', p.id); } catch (e) {} await DB.charger(); S.moi = prof(p.id) || p; $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden'); dessiner(); CARTE.demarrer('carte-barre'); bienvenue(); }
 async function demarrerLive() {
   const { data:{ session } } = await sb.auth.getSession(); if (!session) return connexion();
   const u = session.user, lire = async () => chk(await sb.from('gps_profils').select('*').eq('id', u.id).maybeSingle());
