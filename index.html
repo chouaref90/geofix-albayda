@@ -66,12 +66,7 @@ a{color:var(--navy-2)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #demo{background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:9px 14px;margin-bottom:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
 
-/* emblème maintenance */
-.at svg{display:block;width:100%;height:100%;overflow:visible}.at1{fill:#F0A020;animation:tourne 9s linear infinite}.at2{fill:#8A97AE;animation:tourne 7s linear infinite reverse}.at3{fill:var(--navy);stroke:#fff;stroke-width:5;paint-order:stroke;animation:serre 2.4s ease-in-out infinite}
-@keyframes tourne{to{transform:rotate(360deg)}}@keyframes serre{0%,100%{transform:rotate(30deg)}45%,60%{transform:rotate(62deg)}}
-.titre-at{display:flex;align-items:center;gap:22px}.titre-at .at{width:104px;flex:none}.titre-at .at3{fill:#fff;stroke:#0B1E45}
-.marque{display:grid;grid-template-columns:46px auto;column-gap:10px;justify-content:center;align-items:center;text-align:left;margin-top:8px}.marque .at{grid-row:1/3}.marque .gf{margin:0}.marque small{font-size:10.5px;color:var(--muted);font-weight:500;line-height:1.2}
-
+.marque{text-align:center;margin-top:8px}.marque .gf{margin:0}.marque small{font-size:11.5px;color:var(--muted);font-weight:500}
 
 /* menu animé */
 #side>*{position:relative;flex-shrink:0}.fond-barre{position:absolute!important;inset:0;overflow:hidden}#carte-barre{position:sticky;top:0;width:100%;height:100vh;display:block}
@@ -214,7 +209,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
   .auth-d{width:auto;margin:-18px 0 0;border-radius:18px 18px 0 0;padding:24px 20px 32px;box-shadow:none}.auth-logo img{max-width:210px}.side-logo .gf{margin:0}
   #carte-barre{height:100%}.fond-barre::after{background:linear-gradient(180deg,rgba(20,40,84,.72),rgba(20,40,84,.6) 40%,rgba(14,28,62,.82))}#curseur{display:none}#nav a.on{background:rgba(92,150,240,.45)}
   #app{flex-direction:column}#side{width:auto;height:auto;position:relative;padding:10px 12px;gap:8px;z-index:6;overflow:hidden}
-  .side-logo{display:flex;align-items:center;gap:10px;padding:5px 10px}.side-logo img{width:92px}.marque{margin:0;grid-template-columns:34px auto}.titre-at{gap:12px}.titre-at .at{width:58px}.side-logo b{margin:0}
+  .side-logo{display:flex;align-items:center;gap:10px;padding:5px 10px}.side-logo img{width:92px}.marque{margin:0;text-align:left;line-height:1.2}.side-logo b{margin:0}
   #nav{flex-direction:row;overflow-x:auto}#nav a{white-space:nowrap;flex:none}#toast{bottom:auto;top:14px;width:max-content}#me{flex-direction:row;justify-content:space-between;align-items:center;padding-top:8px;margin:0}
   #main{padding:18px 14px 40px}h1{font-size:22px}.cpts{grid-template-columns:1fr 1fr}.top .actions .btn{flex:1}.top .actions{width:100%}
   .appr{grid-template-columns:24px 1fr}.appr .actions{grid-column:1/-1}.appr .actions .btn{flex:1}
@@ -248,7 +243,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
 <section id="auth" class="hidden">
   <div class="scene">
     <canvas id="carte" aria-hidden="true"></canvas>
-    <div class="scene-t"><div class="titre-at"><span class="at" data-atelier></span><div><h1>GEOFIX</h1><p>Maintenance et réparation des équipements GPS</p></div></div></div>
+    <div class="scene-t"><h1>GEOFIX</h1><p>Maintenance et réparation des équipements GPS</p></div>
     <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a>
   </div>
   <div class="auth-d"><div class="auth-box" id="auth-box"></div></div>
@@ -258,7 +253,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
   <aside id="side">
     <div class="fond-barre" aria-hidden="true"><canvas id="carte-barre"></canvas></div>
     <span id="curseur" aria-hidden="true"></span>
-    <div class="side-logo"><img data-logo alt="SOS Al Bayda"><div class="marque"><span class="at" data-atelier></span><strong class="gf">GEO<em>FIX</em></strong><small>Maintenance et réparation</small></div></div>
+    <div class="side-logo"><img data-logo alt="SOS Al Bayda"><div class="marque"><strong class="gf">GEO<em>FIX</em></strong><small>Maintenance et réparation</small></div></div>
     <nav id="nav" aria-label="Navigation principale"></nav>
     <div id="me"></div>
   </aside>
@@ -292,8 +287,6 @@ const GEO = {"m":"738,363 -145,-86 -107,-89 -172,-107 -167,-109 -250,-124 -130,-
    Coordonnées en dizaines de mètres, origine 33,6° N / 7,53° O.
    Les engins animés sont décoratifs : aucune position réelle n'est montrée.
    ================================================================= */
-/* dessins partagés entre la carte et les pages : roue dentée et clé */
-const ATELIER = (() => { const roue = (n, R, r, trou) => { let d = ''; for (let i = 0; i < n; i++) { const p = Math.PI * 2 / n, a = i * p, f = (q, k) => `${(Math.cos(a + q * p) * k).toFixed(1)} ${(Math.sin(a + q * p) * k).toFixed(1)}`; d += `${i ? 'L' : 'M'}${f(-.29, r)}L${f(-.17, R)}L${f(.17, R)}L${f(.29, r)}L${f(.5, r)}`; } return d + `ZM${trou} 0A${trou} ${trou} 0 1 0 ${-trou} 0A${trou} ${trou} 0 1 0 ${trou} 0Z`; }; return { roue:roue(9, 50, 38, 15), petite:roue(7, 31, 22, 9), cle:'M-8-62V-47L0-42 8-47V-62A20 20 0 0 1 8-25L7 30A15 15 0 1 1-7 30L-8-25A20 20 0 0 1-8-62ZM6.5 43A6.5 6.5 0 1 0-6.5 43A6.5 6.5 0 1 0 6.5 43Z' }; })();
 const PARC = { lat:33.6046333, lon:-7.5742067, nom:'PARC SOS AL BAYDA' }; // emplacement du parc, à modifier ici
 const CARTE = (() => {
   const lire = s => s.split('|').map(l => { let x = 0, y = 0; return l.split(' ').map(p => { const [a, b] = p.split(',').map(Number); x += a; y += b; return [x, y]; }); });
@@ -419,18 +412,13 @@ const CARTE = (() => {
     for (let i = 0; i < 3; i++) L.push([8 + i * 6, -1, () => { const q = loc(PK, AP, (8 + i * 6) * s, (.5 + Math.sin(t * .8 + i * 2)) * s); boite(q, AP, .62 * s, .62 * s, 2.3 * s * m, 1.4, '#FFD23F', '#C98A1E', '#FFB43A'); const h = P(q[0], q[1], 4.5 * s * m); x.fillStyle = '#fff'; x.beginPath(); x.arc(h[0], h[1], .8 * s * h[2], 0, 7); x.fill(); }]);
     L.map(o => [prof3(loc(PK, AP, o[0], o[1])), o[2]]).sort((a, b) => b[0] - a[0]).forEach(o => o[1]());
   }
-  const ROUE = new Path2D(ATELIER.roue), ROUE2 = new Path2D(ATELIER.petite), CLE = new Path2D(ATELIER.cle);
-  function outils(cx, cy, ray, t) { // emblème maintenance : engrenages et clé
-    const k = ray / 50, pose = (dx, dy, a, c, ch, s2 = 1) => { x.save(); x.translate(cx + dx * k, cy + dy * k); x.rotate(a); x.scale(k * s2, k * s2); x.fillStyle = c; x.strokeStyle = '#fff'; x.lineWidth = 7; x.lineJoin = 'round'; x.stroke(ch); x.fill(ch, 'evenodd'); x.restore(); };
-    pose(0, 0, t * .8, '#F0A020', ROUE); pose(59, -34, -t * 1.28 + .2, '#8A97AE', ROUE2); pose(6, 6, .78 + Math.sin(t * 2.4) * .22, '#1B3466', CLE);
-  }
   function enseigne(t, m) { // panneau avec le logo, au-dessus du parc
     const k = petit || barre ? 1.9 : 1.45, b = P(PK[0], PK[1], 16 * k), e = borne((barre ? .62 : petit ? .62 : .8) * cam.z ** .42, .5, 1.25), fl = Math.sin(t * 1.3) * 3, l = (petit && barre ? 104 : 168) * e, r = logo.naturalWidth ? logo.naturalHeight / logo.naturalWidth : .45, hl = barre ? 0 : (l - 44 * e) * r, h = hl + (barre ? 30 : 40) * e, py = b[1] - (barre ? 26 : 46) * e + fl, px = borne(b[0], l / 2 + 6, (!barre && W > 820 ? W - 448 : W) - l / 2 - 6);
     m *= borne((b[0] + 30) / 60) * borne(((!barre && W > 820 ? W - 420 : W) + 30 - b[0]) / 60); if (m <= 0) return;
     const f = x.createLinearGradient(0, b[1] - 190 * e, 0, b[1]); f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(160,205,255,.5)'); x.globalAlpha = m * (.75 + .25 * Math.sin(t * 2)); x.fillStyle = f; x.beginPath(); x.moveTo(b[0] - 30 * e, b[1] - 190 * e); x.lineTo(b[0] + 30 * e, b[1] - 190 * e); x.lineTo(b[0] + 7 * e, b[1]); x.lineTo(b[0] - 7 * e, b[1]); x.fill(); x.globalAlpha = m;
     x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py); x.lineTo(b[0], b[1]); x.stroke(); x.save(); x.shadowColor = 'rgba(2,8,24,.55)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(px - l / 2, py - h, l, h, 10 * e) : x.rect(px - l / 2, py - h, l, h); x.fill(); x.restore();
     if (!barre && logo.naturalWidth) x.drawImage(logo, px - l / 2 + 22 * e, py - h + 8 * e, l - 44 * e, hl); x.fillStyle = '#C40D1A'; x.fillRect(px - l / 2 + 10 * e, py - (barre ? 5 : 6) * e, l - 20 * e, 2.5 * e);
-    x.fillStyle = '#1B3466'; x.textAlign = 'center'; x.textBaseline = 'middle'; let ta = 14.5 * e; x.font = `700 ${ta}px Poppins,sans-serif`; const lt = x.measureText(PARC.nom).width; if (lt > l - 14 * e) { ta *= (l - 14 * e) / lt; x.font = `700 ${ta}px Poppins,sans-serif`; } x.fillText(PARC.nom, px, py - (barre ? 16 : 18) * e); x.globalAlpha = m; outils(px - l / 2 + (barre ? 1 : 3) * e, py - h + 2 * e, (barre ? 13 : 21) * e, t); x.globalAlpha = 1;
+    x.fillStyle = '#1B3466'; x.textAlign = 'center'; x.textBaseline = 'middle'; let ta = 14.5 * e; x.font = `700 ${ta}px Poppins,sans-serif`; const lt = x.measureText(PARC.nom).width; if (lt > l - 14 * e) { ta *= (l - 14 * e) / lt; x.font = `700 ${ta}px Poppins,sans-serif`; } x.fillText(PARC.nom, px, py - (barre ? 16 : 18) * e); x.globalAlpha = 1;
   }
 
   function dessiner(t, dt) {
@@ -523,8 +511,6 @@ const fDH = s => s ? new Date(s).toLocaleString('fr-FR', { day:'2-digit', month:
 const bdg = ([l, c]) => `<span class="badge ${c}">${l}</span>`;
 const plur = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
 const opts = (l, v, vide) => (vide != null ? `<option value="">${vide}</option>` : '') + l.map(o => { const [k, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(t)}</option>`; }).join('');
-/* engrenages et clé animés : l'emblème de la maintenance */
-const svgAtelier = `<svg viewBox="-56 -72 152 136" aria-hidden="true"><path class="at1" fill-rule="evenodd" d="${ATELIER.roue}"/><g transform="translate(61 -35)"><path class="at2" fill-rule="evenodd" d="${ATELIER.petite}"/></g><g transform="translate(6 4)"><path class="at3" fill-rule="evenodd" d="${ATELIER.cle}"/></g></svg>`;
 const S = { moi:null, profils:[], equip:[], histo:[], taches:[], fiches:[], sel:new Set(), filtres:{}, tampon:null };
 const eq = p => S.equip.find(e => e.parc === p) || { parc:p, type:'', prefecture:'', zone:'', imei:'', equip:[] };
 const ou = e => [e.depot, e.zone].filter((v, i, l) => v && l.indexOf(v) === i).join(', ') || e.prefecture;
@@ -1020,7 +1006,7 @@ document.addEventListener('dragend', () => { tire = null; $$('.cible,.tire').for
    9. Connexion et démarrage
    ================================================================= */
 const logoAuth = '<div class="auth-logo"><img data-logo alt="SOS Al Bayda"><strong class="gf">GEO<em>FIX</em></strong><span>Maintenance et réparation GPS</span></div>';
-const poserLogos = () => { $$('img[data-logo]').forEach(i => i.src = LOGO); $$('[data-atelier]').forEach(s => s.innerHTML ||= svgAtelier); };
+const poserLogos = () => { $$('img[data-logo]').forEach(i => i.src = LOGO); };
 function connexion(mode = '') {
   $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); CARTE.demarrer('carte'); const z = $('#auth-box');
   if (!LIVE) { LocalDB.ouvrir(); z.innerHTML = logoAuth + `<p class="b">Démonstration : choisissez un profil</p>${LocalDB.d.profils.filter(p => p.actif).map((p, i) => `<button class="compte" data-a="entrer" data-id="${esc(p.id)}"><span class="av" style="background:${COUL[i % COUL.length]}">${esc(ini(p.nom))}</span><span><b>${esc(p.nom)}</b><span class="muted small">${p.role === 'responsable' ? 'Responsable : affecte et approuve' : 'Technicien : intervient et remplit les fiches'}</span></span></button>`).join('')}`; return poserLogos(); }
