@@ -31,9 +31,6 @@ a{color:var(--navy-2)}
 .scene{position:absolute;inset:0;color:#fff}#carte{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene-t{position:absolute;left:0;bottom:0;right:440px;padding:90px 40px 34px;background:linear-gradient(0deg,rgba(6,16,38,.92) 35%,transparent);pointer-events:none}
 .scene-t h1{font-size:54px;line-height:1.05}.scene-t p{color:#D5E4FC;margin-top:6px}
-#hud{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,190px));gap:10px}
-#hud li{border-top:3px solid rgba(255,255,255,.22);padding-top:7px;font-size:14px;font-weight:500;color:#9FB4D8;transition:color .4s,border-color .4s}
-#hud li.fait{border-color:#5FE0A0;color:#C9F3DE}#hud li.on{border-color:#FFC35C;color:#fff;font-weight:600}
 .osm{position:absolute;left:12px;top:8px;font-size:11px;color:rgba(213,228,252,.7);text-decoration:none}
 .auth-d{position:relative;width:412px;margin:22px;padding:32px 30px;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(3,10,28,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:glisse .8s cubic-bezier(.2,.8,.2,1) both}
 @keyframes glisse{from{opacity:0;transform:translateX(60px)}}
@@ -68,6 +65,20 @@ a{color:var(--navy-2)}
 .top p{margin-top:4px;color:var(--muted)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #demo{background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:9px 14px;margin-bottom:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+
+/* menu animé */
+#side>*{position:relative;flex-shrink:0}.fond-barre{position:absolute!important;inset:0;overflow:hidden}#carte-barre{position:sticky;top:0;width:100%;height:100vh;display:block}
+.fond-barre::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,32,70,.96) 90px,rgba(16,32,70,0) 165px),linear-gradient(180deg,rgba(20,40,84,.97) 0,rgba(20,40,84,.9) 55%,rgba(20,40,84,.14) 69%,rgba(20,40,84,.1) 84%,rgba(14,28,62,.95) 97%)}
+#curseur{position:absolute!important;left:12px;right:12px;border-radius:8px;background:linear-gradient(90deg,rgba(74,128,216,.75),rgba(74,128,216,.18));box-shadow:0 0 22px rgba(92,150,240,.35);transition:top .45s cubic-bezier(.3,1.35,.5,1),height .2s;overflow:hidden}
+#curseur::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:4px;border-radius:3px;background:#FF5A52;box-shadow:0 0 12px #FF5A52}
+#curseur::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-100%);animation:reflet 4.5s ease-in-out infinite}
+@keyframes reflet{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#nav{z-index:1}#nav a{text-shadow:0 1px 3px rgba(8,18,44,.6)}#nav a.on{background:none}#nav a:hover{padding-left:17px}
+#nav a svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}#nav a:hover svg{transform:scale(1.2) rotate(-6deg)}
+#nav a.on svg *{stroke-dasharray:70;animation:trace 1s ease-out both}@keyframes trace{from{stroke-dashoffset:70}}
+#nav i:not(.calme){animation:alerte 2s ease-out infinite}@keyframes alerte{0%{box-shadow:0 0 0 0 rgba(255,80,72,.7)}70%,100%{box-shadow:0 0 0 9px rgba(255,80,72,0)}}
+.side-logo{overflow:hidden}.side-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(143,176,232,.45) 50%,transparent 60%);transform:translateX(-100%);animation:reflet 7s ease-in-out infinite}
+@media (max-height:760px) and (min-width:821px){#side{gap:12px;padding-top:12px}#nav a{padding:8px 12px}}
 
 /* ===== Composants ===== */
 .btn{border:1px solid var(--line);background:var(--card);border-radius:7px;min-height:42px;padding:0 15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink);transition:transform .12s,border-color .15s,background .15s}
@@ -182,9 +193,9 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
 @media (max-width:1180px){.hero,.g2,.aff{grid-template-columns:1fr}.pile{position:static}.pile .liste{max-height:340px}}
 @media (max-width:820px){
   #auth{display:block;overflow:visible}.scene{position:relative;inset:auto;height:min(52vh,420px);overflow:hidden}.scene-t{right:0;padding:40px 16px 34px}.scene-t h1{font-size:28px}.scene-t p{display:none}
-  #hud{margin-top:8px;gap:6px;grid-template-columns:repeat(4,1fr)}#hud li{font-size:11px;line-height:1.25;padding-top:5px}
   .auth-d{width:auto;margin:-18px 0 0;border-radius:18px 18px 0 0;padding:24px 20px 32px;box-shadow:none}.auth-logo img{max-width:210px}.side-logo .gf{margin:0}
-  #app{flex-direction:column}#side{width:auto;height:auto;position:static;padding:10px 12px;gap:8px;z-index:6}
+  #carte-barre{height:100%}.fond-barre::after{background:linear-gradient(180deg,rgba(20,40,84,.72),rgba(20,40,84,.6) 40%,rgba(14,28,62,.82))}#curseur{display:none}#nav a.on{background:rgba(92,150,240,.45)}
+  #app{flex-direction:column}#side{width:auto;height:auto;position:relative;padding:10px 12px;gap:8px;z-index:6;overflow:hidden}
   .side-logo{display:flex;align-items:center;gap:10px;padding:5px 10px}.side-logo img{width:92px}.side-logo b{margin:0}
   #nav{flex-direction:row;overflow-x:auto}#nav a{white-space:nowrap;flex:none}#toast{bottom:auto;top:14px;width:max-content}#me{flex-direction:row;justify-content:space-between;align-items:center;padding-top:8px;margin:0}
   #main{padding:18px 14px 40px}h1{font-size:22px}.cpts{grid-template-columns:1fr 1fr}.top .actions .btn{flex:1}.top .actions{width:100%}
@@ -218,7 +229,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
 <section id="auth" class="hidden">
   <div class="scene">
     <canvas id="carte" aria-hidden="true"></canvas>
-    <div class="scene-t"><h1>GEOFIX</h1><p>Interventions sur les équipements GPS, Aïn Sebaâ et Sidi Bernoussi</p><ol id="hud" aria-hidden="true"></ol></div>
+    <div class="scene-t"><h1>GEOFIX</h1><p>Interventions sur les équipements GPS, Aïn Sebaâ et Sidi Bernoussi</p></div>
     <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a>
   </div>
   <div class="auth-d"><div class="auth-box" id="auth-box"></div></div>
@@ -226,6 +237,8 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
 
 <div id="app" class="hidden">
   <aside id="side">
+    <div class="fond-barre" aria-hidden="true"><canvas id="carte-barre"></canvas></div>
+    <span id="curseur" aria-hidden="true"></span>
     <div class="side-logo"><img data-logo alt="SOS Al Bayda"><strong class="gf">GEO<em>FIX</em></strong></div>
     <nav id="nav" aria-label="Navigation principale"></nav>
     <div id="me"></div>
@@ -257,17 +270,19 @@ const GEO = {"m":"738,363 -145,-86 -107,-89 -172,-107 -167,-109 -250,-124 -130,-
    Carte animée de la connexion : préfectures d'Aïn Sebaâ - Hay Mohammadi
    et de Sidi Bernoussi. Tracés © contributeurs OpenStreetMap (ODbL).
    Coordonnées en dizaines de mètres, origine 33,6° N / 7,53° O.
-   L'histoire jouée est une démonstration : aucun engin réel n'est montré.
+   Les engins animés sont décoratifs : aucune position réelle n'est montrée.
    ================================================================= */
+const PARC = { lat:33.6019324, lon:-7.493828, nom:'PARC SOS AL BAYDA' }; // emplacement du parc, à modifier ici
 const CARTE = (() => {
   const lire = s => s.split('|').map(l => { let x = 0, y = 0; return l.split(' ').map(p => { const [a, b] = p.split(',').map(Number); x += a; y += b; return [x, y]; }); });
   const G = Object.fromEntries(Object.entries(GEO).map(([k, v]) => [k, lire(v)]));
   const ZONES = [
     { k:'a2801457', n:'Roches Noires', p:0 }, { k:'a2801458', n:'Hay Mohammadi', p:0 }, { k:'a2801460', n:'AÏN SEBAÂ', p:0, g:1, c:[-30, 62] },
-    { k:'a2801372', n:'Sidi Moumen', p:1, c:[150, -165] }, { k:'a2801461', n:'SIDI BERNOUSSI', p:1, g:1, c:[275, 205] }
+    { k:'a2801372', n:'Sidi Moumen', p:1, c:[150, -165] }, { k:'a2801461', n:'SIDI BERNOUSSI', p:1, g:1, c:[185, 240] }
   ].map(z => { const l = G[z.k][0]; return { ...z, l, c:z.c || l.reduce((s, p) => [s[0] + p[0] / l.length, s[1] + p[1] / l.length], [0, 0]) }; });
   const TEINTE = [{ haut:'#23509C', mur:'#16356F', bord:'#8DB8FF' }, { haut:'#1B6484', mur:'#0F4059', bord:'#7FE3E8' }];
-  const VERT = '#5FE0A0', ROUGE = '#FF5A52', AMBRE = '#FFC35C';
+  const VERT = '#5FE0A0';
+  const PK = [(PARC.lon + 7.53) * Math.cos(33.6 * Math.PI / 180) * 11132, (PARC.lat - 33.6) * 11095];
   let graine = 7; const al = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
   const dans = (p, l) => { let r = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const a = l[i], b = l[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; };
   const zoneDe = p => ZONES.find(z => dans(p, z.l));
@@ -290,37 +305,42 @@ const CARTE = (() => {
   }
   const surRoute = (c, x) => { x = borne(x, 0, c.t); let i = 1; while (i < c.s.length - 1 && c.s[i] < x) i++; if (c.l.length < 2) return { p:c.l[0], a:0 }; const a = c.l[i - 1], b = c.l[i], t = (x - c.s[i - 1]) / (c.s[i] - c.s[i - 1] || 1); return { p:[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], a:Math.atan2(b[1] - a[1], b[0] - a[0]), i }; };
   const hasard = l => l[Math.floor(al() * l.length)];
-  const trajet = (z, de, mini = 220) => { const a = de ?? hasard(pref[z]); let b = a, k = 0; do b = hasard(pref[z]); while (di(N[a], N[b]) < mini && ++k < 40); return { ...chemin(a, b), fin:b }; };
+  const nParc = BONS.reduce((m, i) => di(N[i], PK) < di(N[m], PK) ? i : m, BONS[0]);
+  /* chaque engin enchaîne deux trajets puis rentre au parc */
+  const trajet = (z, de, mini = 220) => { const a = de ?? hasard(pref[z]); let b = a, k = 0; if (al() < .36 && di(N[a], N[nParc]) > 60) b = nParc; else do b = hasard(pref[z]); while (di(N[a], N[b]) < mini && ++k < 40); return { ...chemin(a, b), fin:b }; };
 
   /* ---- bâtiments décoratifs le long des axes ---- */
   const BAT = []; { const gri = new Set(), cle = p => Math.round(p[0] / 11) + ',' + Math.round(p[1] / 11), occ = new Set(N.map(p => Math.round(p[0] / 7) + ',' + Math.round(p[1] / 7)));
-    for (let k = 0; k < 5200 && BAT.length < 620; k++) { const o = N[Math.floor(al() * N.length)], an = al() * 6.28, r = 9 + al() * 34, p = [o[0] + Math.cos(an) * r, o[1] + Math.sin(an) * r], z = zoneDe(p); if (!z || gri.has(cle(p)) || occ.has(Math.round(p[0] / 7) + ',' + Math.round(p[1] / 7))) continue; gri.add(cle(p));
+    for (let k = 0; k < 5200 && BAT.length < 620; k++) { const o = N[Math.floor(al() * N.length)], an = al() * 6.28, r = 9 + al() * 34, p = [o[0] + Math.cos(an) * r, o[1] + Math.sin(an) * r], z = zoneDe(p); if (!z || di(p, PK) < 40 || gri.has(cle(p)) || occ.has(Math.round(p[0] / 7) + ',' + Math.round(p[1] / 7))) continue; gri.add(cle(p));
       const us = z.g && al() < .3; BAT.push({ p, w:us ? 6.5 : 3 + al() * 2.4, d:us ? 4.2 : 3 + al() * 2.4, h:us ? 4 + al() * 3 : 6 + al() ** 3 * 34, a:Math.PI / 4 + (al() < .5 ? 0 : .12), z:z.p, t:al(), f:al() }); } }
   const ETOILES = [...Array(70)].map(() => [al(), al(), al()]);
 
   /* ---- état ---- */
-  let cv, x, W = 0, H = 0, dpr = 1, raf = 0, t0 = 0, der = 0, lent = 0, nbBat = BAT.length, petit = false, sou = [0, 0], sv = [0, 0], cam = {}, etape = -1, hud = [];
+  let cv, x, W = 0, H = 0, dpr = 1, raf = 0, t0 = 0, der = 0, lent = 0, nbBat = BAT.length, petit = false, barre = false, sou = [0, 0], sv = [0, 0], cam = {}, camions = [], obs, logo;
   const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let camions = [], H0 = null;
-  const ETAPES = ['Panne détectée', 'Tâche affectée', 'Intervention', 'Fiche approuvée'];
 
-  /* ---- projection ---- */
+  /* ---- caméra : plans enchaînés ---- */
+  const PLANS = [
+    { c:[-60, 5], cap:1.22, inc:.74, z:1 }, { c:[PK[0], PK[1] + 4], cap:1.02, inc:.5, z:2.7 }, { c:[250, 170], cap:1.32, inc:.56, z:1.65 },
+    { c:[-60, 5], cap:1.12, inc:.72, z:1.02 }, { c:[-170, 20], cap:1.5, inc:.58, z:1.6 }
+  ], DUREE = 10.5;
+  const PETITS = [{ c:[45, -10], cap:1.95, inc:.74, z:1 }, { c:[PK[0], PK[1] + 6], cap:1.5, inc:.52, z:2.5 }, { c:[240, 160], cap:1.8, inc:.6, z:1.8 }, { c:[45, -10], cap:1.95, inc:.74, z:1 }, { c:[-190, 10], cap:1.9, inc:.6, z:1.7 }];
   function viser(t) {
-    const large = W > 820, int = sortie(t / 4.2), osc = Math.sin(t * .11);
-    sv[0] += (sou[0] - sv[0]) * .05; sv[1] += (sou[1] - sv[1]) * .05;
-    const cap = (large ? 1.22 : 1.95) + osc * .16 + sv[0] * .12 + (1 - int) * 1.1, inc = .74 - sv[1] * .07 + Math.cos(t * .09) * .04 + (1 - int) * .75;
-    const foc = H0 && t > 5 ? H0.foc : 0, cb = H0 ? H0.v.p : [0, 0];
-    const cx = (large ? -60 : 45) * (1 - foc * .4) + cb[0] * foc * .4, cy = (large ? 5 : -10) * (1 - foc * .4) + cb[1] * foc * .4;
-    const ech = large ? Math.min((W - 480) / 1000, H / 830) : Math.min(W / 1380, H / 560), D = 1700;
-    cam = { cx, cy, rx:Math.sin(cap), ry:-Math.cos(cap), fx:Math.cos(cap), fy:Math.sin(cap), ca:Math.cos(inc), sa:Math.sin(inc), D, F:D * ech * (1 + foc * .17) * (.55 + .45 * int), ox:large ? (W - 440) / 2 : W / 2, oy:large ? H * .47 : H * .5, e:ech };
+    const large = W > 820, int = barre ? 1 : sortie(t / 4.2); sv[0] += (sou[0] - sv[0]) * .05; sv[1] += (sou[1] - sv[1]) * .05;
+    let q; if (barre) { const o = Math.sin(t * .07); q = petit ? { c:[PK[0] - 20 + o * 40, PK[1] + 10], cap:1.5 + o * .2, inc:.62, z:2.1 } : { c:[PK[0] + o * 26, PK[1] + 14 + Math.cos(t * .05) * 16], cap:1.25 + o * .3, inc:.62, z:1 }; }
+    else { const L = large ? PLANS : PETITS, u = Math.max(0, t - 7.5) / DUREE, n = Math.floor(u), m = doux(((u - n) * DUREE - DUREE + 4) / 4), a = L[n % 5], b = L[(n + 1) % 5], mi = (v, w) => v + (w - v) * m; q = { c:[mi(a.c[0], b.c[0]), mi(a.c[1], b.c[1])], cap:mi(a.cap, b.cap) + Math.sin(t * .13) * .13 + sv[0] * .12, inc:mi(a.inc, b.inc) - sv[1] * .06, z:Math.exp(mi(Math.log(a.z), Math.log(b.z))) }; }
+    const cap = q.cap + (1 - int) * 1.1, inc = q.inc + (1 - int) * .75, D = 1700;
+    const ech = barre ? (petit ? .42 : 1.02) : large ? Math.min((W - 480) / 1000, H / 830) : Math.min(W / 1380, H / 560);
+    cam = { cx:q.c[0], cy:q.c[1], rx:Math.sin(cap), ry:-Math.cos(cap), fx:Math.cos(cap), fy:Math.sin(cap), ca:Math.cos(inc), sa:Math.sin(inc), D, F:D * ech * q.z * (.55 + .45 * int), ox:!barre && large ? (W - 440) / 2 : W / 2, oy:barre ? H * (petit ? .62 : .78) : large ? H * (.47 + .07 * borne(q.z - 1)) : H * (.5 + .08 * borne(q.z - 1)), e:ech * q.z ** .7, z:q.z };
   }
   const P = (px, py, z = 0) => { const a = px - cam.cx, b = py - cam.cy, X = a * cam.rx + b * cam.ry, Y = a * cam.fx + b * cam.fy, d = Math.max(220, cam.D + Y * cam.ca - z * cam.sa), f = cam.F / d; return [cam.ox + X * f, cam.oy - (Y * cam.sa + z * cam.ca) * f, f, d]; };
+  const prof3 = p => (p[0] - cam.cx) * cam.fx + (p[1] - cam.cy) * cam.fy;
+  const vu = (p, m = 60) => { const q = P(p[0], p[1]); return q[0] > -m && q[0] < W + m && q[1] > -m && q[1] < H + m; };
   const tracer = (l, z = 0, ferme) => { for (let i = 0; i < l.length; i++) { const p = P(l[i][0], l[i][1], z); i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } if (ferme) x.closePath(); };
-  const halo = (p, r, c, a) => { const g = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = a; x.fillStyle = g; x.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); x.globalAlpha = 1; };
   const anneau = (p, r, z, c, a, w = 2) => { x.beginPath(); for (let i = 0; i <= 40; i++) { const q = P(p[0] + Math.cos(i * .15708) * r, p[1] + Math.sin(i * .15708) * r, z); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); } x.strokeStyle = c; x.globalAlpha = a; x.lineWidth = w; x.stroke(); x.globalAlpha = 1; };
 
-  const cote = G.c[0], mer = cote.map((p, i) => { const a = cote[Math.max(0, i - 3)], b = cote[Math.min(cote.length - 1, i + 3)], d = di(a, b) || 1; return [(b[1] - a[1]) / d, -(b[0] - a[0]) / d]; });
-  const lisse = cote.filter((_, i) => i % 4 === 0 || i === cote.length - 1);
+  /* ---- rivage simplifié pour les vagues ---- */
+  const cote = G.c[0], rive = (() => { const B = {}; for (const p of cote.concat([[-700, 60], [-760, 20]])) { const u = p[0] * .82 + p[1] * .57, v = -p[0] * .57 + p[1] * .82, k = Math.round(u / 45); if (!(k in B) || v > B[k]) B[k] = v; } const l = Object.entries(B).map(([k, v]) => [k * 45, v]).sort((a, b) => a[0] - b[0]); return l.map((p, i) => { const v = (l[Math.max(0, i - 1)][1] + p[1] + l[Math.min(l.length - 1, i + 1)][1]) / 3; return [p[0] * .82 - v * .57, p[0] * .57 + v * .82]; }); })();
   const TERRE = [[1500, 1250], ...cote, [-760, 75], [-1500, -90], [-1500, -1100], [1500, -1100]];
 
   function boite(p, a, w, l, h, z0, c1, c2, c3, alpha = 1) { // pavé orienté ; c1 toit, c2 et c3 côtés
@@ -328,86 +348,99 @@ const CARTE = (() => {
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, cr = (b[j][0] - b[i][0]) * (t[i][1] - b[i][1]) - (b[j][1] - b[i][1]) * (t[i][0] - b[i][0]); if (cr >= 0) continue; x.fillStyle = i % 2 ? c2 : c3; x.beginPath(); x.moveTo(b[i][0], b[i][1]); x.lineTo(b[j][0], b[j][1]); x.lineTo(t[j][0], t[j][1]); x.lineTo(t[i][0], t[i][1]); x.fill(); }
     x.fillStyle = c1; x.beginPath(); t.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.fill(); x.globalAlpha = 1;
   }
-  const avance = (p, a, d) => [p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d];
-  function benne(v, k) { const a = v.cap, s = k; boite(avance(v.p, a, -3.2 * s), a, 3.3 * s, 6.2 * s, 7.4 * s, 1.2, '#FFFFFF', '#C9D6EC', '#E4ECF8'); boite(avance(v.p, a, 5.6 * s), a, 3.1 * s, 2.3 * s, 6.2 * s, 1.2, v.ko ? '#8D97A8' : '#E0202C', v.ko ? '#6C7688' : '#A30A15', v.ko ? '#7B8597' : '#C40D1A'); }
-  function fourgon(v, k) { const a = v.cap, s = k; boite(avance(v.p, a, -1 * s), a, 2.7 * s, 4.6 * s, 5.2 * s, 1, '#FFD27A', '#C98A1E', '#F0AE3C'); boite(avance(v.p, a, 4.4 * s), a, 2.6 * s, 1.5 * s, 3.2 * s, 1, '#FFE6B3', '#9B6A14', '#CFE4FF'); }
-  function bulle(p, txt, sous, c, a = 1) {
-    if (a <= 0) return; const e = petit ? .82 : 1; x.globalAlpha = a; x.font = `600 ${14 * e}px Poppins,sans-serif`; const l1 = x.measureText(txt).width; x.font = `500 ${12 * e}px Poppins,sans-serif`; const l = Math.max(l1, sous ? x.measureText(sous).width : 0) + 38 * e, h = (sous ? 46 : 30) * e, bx = borne(p[0] - l / 2, 8, (W > 820 ? W - 460 : W) - l - 8), by = Math.max(8, p[1] - h - 16);
-    x.fillStyle = 'rgba(8,20,46,.9)'; x.strokeStyle = c; x.lineWidth = 1.5; x.beginPath(); x.roundRect ? x.roundRect(bx, by, l, h, 9) : x.rect(bx, by, l, h); x.fill(); x.stroke(); x.beginPath(); x.moveTo(p[0], by + h); x.lineTo(p[0], p[1] - 4); x.stroke();
-    x.fillStyle = c; x.beginPath(); x.arc(bx + 16 * e, by + 15 * e, 5 * e, 0, 7); x.fill(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = `600 ${14 * e}px Poppins,sans-serif`; x.fillText(txt, bx + 28 * e, by + 15.5 * e); if (sous) { x.fillStyle = '#B9C9E8'; x.font = `500 ${12 * e}px Poppins,sans-serif`; x.fillText(sous, bx + 28 * e, by + 33 * e); } x.globalAlpha = 1;
+  const loc = (p, a, u, v) => [p[0] + Math.cos(a) * u - Math.sin(a) * v, p[1] + Math.sin(a) * u + Math.cos(a) * v];
+  /* ---- engins : 0 benne tasseuse, 1 balayeuse, 2 laveuse, 3 ampliroll ---- */
+  const CAB = ['#E92A36', '#9E0914', '#C40D1A'];
+  function engin(p, a, type, s, t) {
+    const B = (u, v, w, l, h, z, c) => boite(loc(p, a, u * s, v * s), a, w * s, l * s, h * s, z * s, ...c), avant = Math.cos(a) * cam.fx + Math.sin(a) * cam.fy > 0;
+    const cab = (u, w, l, h) => { B(u, 0, w, l, h * .5, .9, CAB); B(u, 0, w * .96, l * .94, h * .34, .9 + h * .5, ['#BFD9FF', '#33507F', '#8FB4EC']); B(u, 0, w, l, h * .16, .9 + h * .84, CAB); };
+    const corps = type === 0 ? () => { B(-2.6, 0, 3.2, 5, 7, 1, ['#FFFFFF', '#BFCDE6', '#E6EDF9']); B(-2.6, 0, 3.26, 5.04, 1.3, 2.6, ['#2468B0', '#1B4F8A', '#2468B0']); B(-8.3, 0, 3, .9, 5.4, 1.2, ['#C40D1A', '#7E0710', '#A30A15']); }
+      : type === 1 ? () => { B(-1.8, 0, 2.6, 3.4, 4.6, 1, ['#FFFFFF', '#BFCDE6', '#E6EDF9']); B(-1.8, 0, 2.66, 3.44, 1, 2, ['#2468B0', '#1B4F8A', '#2468B0']); }
+      : type === 2 ? () => { B(-2.4, 0, 2.6, 4.8, 4.8, 1.2, ['#6FA8F2', '#1B4F8A', '#2F74C6']); B(-2.4, 0, 1.7, 4.6, 1, 6, ['#A9CBFA', '#3F82D2', '#5B99E4']); }
+      : () => { B(-2.6, 0, 3.2, 5.4, 1, 1, ['#8FA0BC', '#4A5A76', '#66789A']); B(-2.6, 0, 3, 5.2, 4.2, 2, ['#35518A', '#1F7A54', '#2F9A6C']); };
+    const tete = type === 1 ? () => cab(3, 2.5, 1.6, 5) : () => cab(5.1, 3, 2.1, 6.4);
+    boite(p, a, 3.6 * s, (type === 1 ? 5.4 : 8) * s, .3, .2, 'rgba(3,10,28,.45)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)');
+    if (avant) { tete(); corps(); } else { corps(); tete(); }
+    if (type === 1) for (const v of [-2.9, 2.9]) { const c = loc(p, a, 4.6 * s, v * s); anneau(c, 1.7 * s, .5, '#FFC35C', .95, Math.max(1, 1.2 * cam.e)); for (let i = 0; i < 3; i++) { const d = t * 9 + i * 2.09, q = P(c[0], c[1], .5), r = P(c[0] + Math.cos(d) * 1.7 * s, c[1] + Math.sin(d) * 1.7 * s, .5); x.strokeStyle = '#FFE2A8'; x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(r[0], r[1]); x.stroke(); } }
+    if (type === 2) for (let i = 0; i < 14; i++) { const w = (t * 1.7 + i / 14) % 1, v = i % 2 ? 1 : -1, c = loc(p, a, (6 + w * 3) * s, v * (2 + w * 7) * s), q = P(c[0], c[1], (2.6 * (1 - w * w)) * s); x.globalAlpha = .85 * (1 - w); x.fillStyle = '#BFE6FF'; x.beginPath(); x.arc(q[0], q[1], Math.max(.8, .9 * q[2] * s), 0, 7); x.fill(); } x.globalAlpha = 1;
+    const g = P(...loc(p, a, (type === 1 ? 3 : 5.1) * s, 0), (type === 1 ? 6.3 : 7.8) * s); x.fillStyle = Math.sin(t * 8 + p[0]) > 0 ? '#FFB43A' : '#7A4B00'; x.beginPath(); x.arc(g[0], g[1], Math.max(1, .7 * g[2] * s), 0, 7); x.fill();
   }
 
-  /* ---- histoire : panne, affectation, intervention, approbation ---- */
-  let tour = 0;
-  function nouvelleHistoire(t) {
-    const z = tour++ % 2, v = camions.filter(c => c.z === z && !c.ko).sort((a, b) => di(a.p, ZONES[z ? 4 : 2].c) - di(b.p, ZONES[z ? 4 : 2].c))[0]; if (!v) return;
-    v.ko = true; const but = pref[z].reduce((m, i) => di(N[i], v.p) < di(N[m], v.p) ? i : m, pref[z][0]); v.p = N[but];
-    let dep = but, k = 0; do dep = hasard(pref[z]); while ((di(N[dep], N[but]) < 260 || di(N[dep], N[but]) > 480) && ++k < 80);
-    const r = chemin(dep, but); H0 = { t, v, r, foc:0, tech:{ p:r.l[0], cap:0 }, but };
+  /* ---- le parc ---- */
+  const AP = .42;
+  function parc(t, m, k) {
+    const s = k * .92, B = (u, v, w, l, h, z, c) => boite(loc(PK, AP, u * s, v * s), AP, w * s, l * s, h * s * m, z * s, ...c);
+    boite(PK, AP, 23 * s, 33 * s, 1.4 * m, 0, '#3A4D74', '#16233F', '#22345A'); const co = [[32, 22], [32, -22], [-32, -22], [-32, 22]].map(([u, v]) => loc(PK, AP, u * s, v * s)); x.beginPath(); tracer(co, 2, 1); x.strokeStyle = '#FFFFFF'; x.globalAlpha = .85 * m; x.lineWidth = 1.6; x.stroke(); x.beginPath(); tracer(co, 5, 1); x.globalAlpha = .35 * m; x.stroke(); x.globalAlpha = 1;
+    x.strokeStyle = '#C9D8F2'; x.lineWidth = 1; x.globalAlpha = .5 * m; for (let i = 0; i < 7; i++) { const u = -27 + i * 7.4, a = P(...loc(PK, AP, u * s, -20 * s), 1.6), b = P(...loc(PK, AP, u * s, -5 * s), 1.6); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } x.globalAlpha = 1;
+    const L = [[13, 12, () => { B(-9, 12, 7.4, 20, 9, 1.4, ['#F4F7FD', '#A9B8D4', '#D5DFF0']); B(-9, 12, 7.6, 20.2, 1.8, 9.2, ['#C40D1A', '#8C0812', '#C40D1A']); for (let i = 0; i < 4; i++) B(-22 + i * 8.6, 4.5, .3, 3, 6, 1.4, ['#2468B0', '#1B4F8A', '#1B3466']); }], [22, 12, () => { B(22, 13, 6, 7, 15, 1.4, ['#DCE8FB', '#2B4F8E', '#4A7BC8']); for (let i = 0; i < 3; i++) B(22, 13, 6.05, 7.05, 1.3, 3.6 + i * 4, ['#4A7BC8', '#C99A4A', '#FFE2A0']); }]];
+    for (let i = 0; i < 6; i++) L.push([-23.3 + i * 7.4, -12.5, () => engin(loc(PK, AP, (-23.3 + i * 7.4) * s, -12.5 * s), AP + Math.PI / 2, [0, 0, 1, 3, 2, 0][i], .62 * s * m, t * 0 + i)]);
+    for (let i = 0; i < 3; i++) L.push([-14 + i * 5, -1, () => { const q = loc(PK, AP, (-14 + i * 5) * s, (-1 + Math.sin(t * .8 + i * 2)) * s); boite(q, AP, .62 * s, .62 * s, 2.3 * s * m, 1.4, '#FFD23F', '#C98A1E', '#FFB43A'); const h = P(q[0], q[1], 4.5 * s * m); x.fillStyle = '#fff'; x.beginPath(); x.arc(h[0], h[1], .8 * s * h[2], 0, 7); x.fill(); }]);
+    L.map(o => [prof3(loc(PK, AP, o[0], o[1])), o[2]]).sort((a, b) => b[0] - a[0]).forEach(o => o[1]());
   }
-  function jouer(t, dt) {
-    if (!H0) { if (t > 4.6) nouvelleHistoire(t); return; }
-    const h = H0, u = t - h.t, route = borne(h.r.t / 95, 3.5, 7); h.a = u; h.route = route;
-    h.e = u < 2.8 ? 0 : u < 4.6 ? 1 : u < 4.6 + route + 3.2 ? 2 : 3; h.trace = doux((u - 2.8) / 1.5); h.av = doux((u - 4.6) / route); h.rep = borne((u - 4.6 - route) / 2.8); h.fin = u - 4.6 - route - 3.2;
-    const s = surRoute(h.r, h.av * Math.max(0, h.r.t - 15)); h.tech.p = s.p; h.tech.cap = s.a; h.foc += ((h.fin > 2.6 ? 0 : 1) - h.foc) * Math.min(1, dt * .9);
-    if (h.fin > 0) h.v.ko = false; if (h.fin > 4) { h.v.r = trajet(h.v.z, h.but); h.v.x = 0; h.v.occ = false; H0 = null; }
-    if (H0 && h.e !== etape) { etape = h.e; hud.forEach((n, i) => { n.classList.toggle('fait', i < etape); n.classList.toggle('on', i === etape); }); }
+  function enseigne(t, m) { // panneau avec le logo, au-dessus du parc
+    const k = petit || barre ? 1.9 : 1.45, b = P(PK[0], PK[1], 16 * k), e = borne((barre ? .62 : petit ? .62 : .8) * cam.z ** .42, .5, 1.25), fl = Math.sin(t * 1.3) * 3, l = (petit && barre ? 104 : 168) * e, r = logo.naturalWidth ? logo.naturalHeight / logo.naturalWidth : .45, hl = barre ? 0 : (l - 44 * e) * r, h = hl + (barre ? 30 : 40) * e, py = b[1] - (barre ? 26 : 46) * e + fl, px = borne(b[0], l / 2 + 6, (!barre && W > 820 ? W - 448 : W) - l / 2 - 6);
+    const f = x.createLinearGradient(0, b[1] - 190 * e, 0, b[1]); f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(160,205,255,.5)'); x.globalAlpha = m * (.75 + .25 * Math.sin(t * 2)); x.fillStyle = f; x.beginPath(); x.moveTo(b[0] - 30 * e, b[1] - 190 * e); x.lineTo(b[0] + 30 * e, b[1] - 190 * e); x.lineTo(b[0] + 7 * e, b[1]); x.lineTo(b[0] - 7 * e, b[1]); x.fill(); x.globalAlpha = m;
+    x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py); x.lineTo(b[0], b[1]); x.stroke(); x.save(); x.shadowColor = 'rgba(2,8,24,.55)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(px - l / 2, py - h, l, h, 10 * e) : x.rect(px - l / 2, py - h, l, h); x.fill(); x.restore();
+    if (!barre && logo.naturalWidth) x.drawImage(logo, px - l / 2 + 22 * e, py - h + 8 * e, l - 44 * e, hl); x.fillStyle = '#C40D1A'; x.fillRect(px - l / 2 + 10 * e, py - (barre ? 5 : 6) * e, l - 20 * e, 2.5 * e);
+    x.fillStyle = '#1B3466'; x.textAlign = 'center'; x.textBaseline = 'middle'; let ta = 14.5 * e; x.font = `700 ${ta}px Poppins,sans-serif`; const lt = x.measureText(PARC.nom).width; if (lt > l - 14 * e) { ta *= (l - 14 * e) / lt; x.font = `700 ${ta}px Poppins,sans-serif`; } x.fillText(PARC.nom, px, py - (barre ? 16 : 18) * e); x.globalAlpha = 1;
   }
 
   function dessiner(t, dt) {
-    viser(t); jouer(t, dt); const int = calme ? 1 : t, k = petit ? 1.9 : 1.45;
-    const ciel = x.createLinearGradient(0, 0, 0, H); ciel.addColorStop(0, '#08183A'); ciel.addColorStop(.3, '#0F3A72'); ciel.addColorStop(.6, '#0E3266'); ciel.addColorStop(1, '#0A1C40'); x.fillStyle = ciel; x.fillRect(0, 0, W, H);
-    /* océan : vagues qui viennent vers la côte */
-    x.lineJoin = x.lineCap = 'round';
-    for (let i = 0; i < 9; i++) { const q = ((i - t * .32) % 9 + 9) % 9, d = 6 + q * q * 4.6; x.beginPath(); lisse.forEach((p, j) => { const n = mer[cote.indexOf(p)], on = Math.sin(j * .9 + t * 1.1 + i) * (2 + q); const a = P(p[0] + (-.62 * .7 + n[0] * .3 * Math.sign(-n[0] || 1) * -1) * (d + on), p[1] + .78 * (d + on)); j ? x.lineTo(a[0], a[1]) : x.moveTo(a[0], a[1]); }); x.strokeStyle = '#6FB4F2'; x.globalAlpha = .6 * (1 - q / 9) * borne(q * 1.5) * doux(int / 2); x.lineWidth = 1.6; x.stroke(); } x.globalAlpha = 1;
-    /* terre */
+    viser(t); const int = calme || barre ? Math.max(t, 9) : t, k = barre ? 1.75 : petit ? 1.9 : 1.45, e = cam.e * 1.35;
+    const ciel = x.createLinearGradient(0, 0, 0, H); ciel.addColorStop(0, '#08183A'); ciel.addColorStop(.3, '#0F3A72'); ciel.addColorStop(.6, '#0E3266'); ciel.addColorStop(1, '#0A1C40'); x.fillStyle = ciel; x.fillRect(0, 0, W, H); x.lineJoin = x.lineCap = 'round';
+    /* océan : les vagues viennent vers la côte */
+    for (let i = 0; i < 10; i++) { const q = ((i - t * .32) % 10 + 10) % 10, d = 8 + q * q * 4.4; x.beginPath(); rive.forEach((p, j) => { const w = d + Math.sin(j * 1.3 + t * 1.1 + i) * (1.5 + q), a = P(p[0] - .57 * w, p[1] + .82 * w, -10); j ? x.lineTo(a[0], a[1]) : x.moveTo(a[0], a[1]); }); x.strokeStyle = '#7CC0FA'; x.globalAlpha = .55 * (1 - q / 10) * borne(q * 1.5) * doux(int / 2); x.lineWidth = 1.7; x.stroke(); } x.globalAlpha = 1;
+    /* terre, puis préfectures en relief */
     x.fillStyle = '#0D2146'; x.beginPath(); tracer(TERRE, -10, 1); x.fill(); x.strokeStyle = '#3E6DB5'; x.lineWidth = 1.5; x.globalAlpha = .8; x.beginPath(); tracer(cote, -10); x.stroke(); x.globalAlpha = 1;
-    /* préfectures en relief */
     const mt = ZONES.map(z => sortie((int - .9 - z.p * .5) / 1.6)), ht = i => -14 + 14 * mt[i];
-    ZONES.forEach((z, i) => { const c = TEINTE[z.p]; x.globalAlpha = mt[i]; x.fillStyle = c.mur; for (let j = 0; j < z.l.length - 1; j++) { const a = z.l[j], b = z.l[j + 1], A = P(a[0], a[1], -14), B = P(b[0], b[1], -14), C = P(b[0], b[1], ht(i)), E = P(a[0], a[1], ht(i)); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.lineTo(C[0], C[1]); x.lineTo(E[0], E[1]); x.fill(); } });
+    ZONES.forEach((z, i) => { x.globalAlpha = mt[i]; x.fillStyle = TEINTE[z.p].mur; for (let j = 0; j < z.l.length - 1; j++) { const a = z.l[j], b = z.l[j + 1], A = P(a[0], a[1], -14), B = P(b[0], b[1], -14), C = P(b[0], b[1], ht(i)), D = P(a[0], a[1], ht(i)); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.lineTo(C[0], C[1]); x.lineTo(D[0], D[1]); x.fill(); } });
     ZONES.forEach((z, i) => { const c = TEINTE[z.p]; x.globalAlpha = mt[i]; x.beginPath(); tracer(z.l, ht(i), 1); x.fillStyle = c.haut; x.fill(); x.strokeStyle = c.bord; x.globalAlpha = .13 * mt[i]; x.lineWidth = 9; x.stroke(); x.globalAlpha = .75 * mt[i]; x.lineWidth = 1.6; x.stroke(); }); x.globalAlpha = 1;
     /* axes : tracés progressifs */
-    const e = cam.e * 1.35, voie = (c, coul, l, a, d) => { const q = doux((int - 1.5 - d) / 2); if (!q) return; x.strokeStyle = coul; x.lineWidth = Math.max(.7, l * e); x.globalAlpha = a; if (q < 1) { x.setLineDash([1600 * q, 4000]); } x.beginPath(); G[c].forEach(r => tracer(r)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; };
+    const voie = (c, coul, l, a, d) => { const q = doux((int - 1.5 - d) / 2); if (!q) return; x.strokeStyle = coul; x.lineWidth = Math.max(.7, l * e); x.globalAlpha = a; if (q < 1) x.setLineDash([1600 * q, 4000]); x.beginPath(); G[c].forEach(r => tracer(r)); x.stroke(); if (q < 1) x.setLineDash([]); x.globalAlpha = 1; };
     voie('t', '#9CC0F5', 1.1, .34, .7); voie('s', '#B5D2FB', 1.8, .5, .5); voie('p', '#7FB0F5', 7, .14, .2); voie('p', '#DCEBFF', 2.5, .78, .2); voie('m', '#FFC35C', 9, .15, 0); voie('m', '#FFD79A', 3.2, .9, 0);
-    if (int > 3) { x.setLineDash([5, 5]); voie('r', '#C3CEE2', 1.4, .5, .5); x.setLineDash([]); }
-    /* circulation */
-    x.globalCompositeOperation = 'lighter'; if (int > 3) for (const c of ['m', 'p']) G[c].forEach((l, i) => { if (l.length < 4) return; l.S ??= (() => { const s = [0]; for (let j = 1; j < l.length; j++) s.push(s[j - 1] + di(l[j], l[j - 1])); return { l, s, t:s[s.length - 1] }; })(); const n = Math.ceil(l.S.t / (petit ? 190 : 95)); for (let j = 0; j < n; j++) { const sens = j % 2, u = ((t * (c === 'm' ? 62 : 34) + j * l.S.t / n + i * 37) % l.S.t), q = surRoute(l.S, sens ? l.S.t - u : u).p, p = P(q[0], q[1], 1); x.fillStyle = sens ? '#FF8C7A' : '#FFF1CF'; x.globalAlpha = .8 * doux((int - 3) / 1.5); x.beginPath(); x.arc(p[0], p[1], Math.max(.9, 1.5 * e), 0, 7); x.fill(); } }); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    /* trajet du technicien */
-    const h = H0; if (h && h.trace > 0) { const q = surRoute(h.r, h.trace * h.r.t), l = h.r.l.slice(0, q.i).concat([q.p]), a = 1 - borne(h.fin / 1.5); x.strokeStyle = AMBRE; for (const [w, o] of [[13, .18], [4.2, .95]]) { x.lineWidth = w * e; x.globalAlpha = o * a; x.beginPath(); tracer(l, 1.5); x.stroke(); } x.globalAlpha = 1; }
-    /* objets triés du fond vers l'avant */
-    const obj = []; for (let i = 0; i < nbBat; i++) { const b = BAT[i], m = sortie((int - 2.2 - b.t * 1.6) / .9); if (m <= 0) continue; const Y = (b.p[0] - cam.cx) * cam.fx + (b.p[1] - cam.cy) * cam.fy; obj.push([Y, () => { const c = b.z ? ['#74CBE3', '#134A64', '#3592B4'] : ['#86B2F7', '#1C4284', '#4C80D2']; boite(b.p, b.a, b.w, b.d, b.h * m, 0, c[0], c[1], c[2], .94); if (b.h > 15 && b.f > .4) { const s = P(b.p[0], b.p[1], b.h * m + 1); x.fillStyle = Math.sin(t * 2 + b.f * 40) > .3 ? '#FFD98C' : '#8FB6F0'; x.fillRect(s[0] - 1, s[1] - 1, 2, 2); } }]); }
-    const app = doux((int - 3.2) / .8);
-    if (app > 0) { for (const v of camions) { if (!v.ko && !(H0 && H0.v === v)) { v.x += dt * 30; if (v.x >= v.r.t) { v.r = trajet(v.z, v.r.fin); v.x = 0; } const s = surRoute(v.r, v.x); let da = s.a - v.cap; da = Math.atan2(Math.sin(da), Math.cos(da)); v.cap += da * Math.min(1, dt * 7); v.p = s.p; } const Y = (v.p[0] - cam.cx) * cam.fx + (v.p[1] - cam.cy) * cam.fy; obj.push([Y - 4, () => { const q = (t * .55 + v.d) % 1; if (v.ko) for (const o of [0, .5]) { const w = (t * .8 + o) % 1; anneau(v.p, 8 + w * 42, 1, ROUGE, 1 - w, 2.5); } else anneau(v.p, 5 + q * 22, 1, VERT, .8 * (1 - q), 1.6); benne(v, k * app); }]); }
-      if (h && h.a > 2.8 && h.fin < 3) { const Y = (h.tech.p[0] - cam.cx) * cam.fx + (h.tech.p[1] - cam.cy) * cam.fy; obj.push([Y - 5, () => { const q = P(h.tech.p[0], h.tech.p[1], 3); x.globalCompositeOperation = 'lighter'; halo(q, 34 * e, 'rgba(255,190,90,.8)', .6); x.globalCompositeOperation = 'source-over'; fourgon(h.tech, k * 1.05 * doux((h.a - 2.8) / .5)); }]); } }
+    if (int > 3) { x.setLineDash([5, 5]); voie('r', '#C3CEE2', 1.4, .5, -5); x.setLineDash([]); }
+    /* circulation lumineuse */
+    x.globalCompositeOperation = 'lighter'; if (int > 3) for (const c of ['m', 'p']) G[c].forEach((l, i) => { if (l.length < 4) return; l.S ??= (() => { const s = [0]; for (let j = 1; j < l.length; j++) s.push(s[j - 1] + di(l[j], l[j - 1])); return { l, s, t:s[s.length - 1] }; })(); const n = Math.ceil(l.S.t / (petit || barre ? 190 : 95)); for (let j = 0; j < n; j++) { const sens = j % 2, u = ((t * (c === 'm' ? 62 : 34) + j * l.S.t / n + i * 37) % l.S.t), q = surRoute(l.S, sens ? l.S.t - u : u).p, p = P(q[0], q[1], 1); x.fillStyle = sens ? '#FF8C7A' : '#FFF1CF'; x.globalAlpha = .8 * doux((int - 3) / 1.5); x.beginPath(); x.arc(p[0], p[1], Math.max(.9, 1.5 * e), 0, 7); x.fill(); } }); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    const app = doux((int - 3.2) / .8), obj = [];
+    /* engins : déplacement, traînée lumineuse, signal */
+    if (app > 0) for (const v of camions) {
+      if (v.pause > 0) { v.pause -= dt; if (v.pause <= 0) { v.r = trajet(v.z, v.r.fin); v.x = 0; } } else { v.x += dt * v.vit; if (v.x >= v.r.t) { v.x = v.r.t; v.pause = v.r.fin === nParc ? 2.5 : .01; } }
+      const s = surRoute(v.r, v.x); let da = s.a - v.cap; da = Math.atan2(Math.sin(da), Math.cos(da)); v.cap += da * Math.min(1, dt * 7); v.p = s.p; v.q += dt; if (v.q > .12) { v.q = 0; v.tr.push(v.p); if (v.tr.length > 34) v.tr.shift(); }
+      const n = v.tr.length; for (let i = 1; i < n; i++) { const a = P(v.tr[i - 1][0], v.tr[i - 1][1], 1), b = P(v.tr[i][0], v.tr[i][1], 1), w = i / n; x.strokeStyle = v.coul; x.globalAlpha = w * w * .75 * app; x.lineWidth = (1 + w * 4.5) * e; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } x.globalAlpha = 1;
+      if (vu(v.p)) obj.push([prof3(v.p) - 4, () => { for (const o of [0, .5]) { const q = (t * .5 + v.d + o) % 1; anneau(v.p, 7 + q * 24, 1, VERT, .8 * (1 - q), 1.6); } engin(v.p, v.cap, v.type, k * .95 * app, t); }]);
+    }
+    /* immeubles, parc et engins, du fond vers l'avant */
+    for (let i = 0; i < nbBat; i++) { const b = BAT[i], m = sortie((int - 2.2 - b.t * 1.6) / .9); if (m <= 0 || !vu(b.p, 40)) continue; obj.push([prof3(b.p), () => { const c = b.z ? ['#74CBE3', '#134A64', '#3592B4'] : ['#86B2F7', '#1C4284', '#4C80D2']; boite(b.p, b.a, b.w, b.d, b.h * m, 0, c[0], c[1], c[2], .94); if (b.h > 12) for (let j = 0; j < 3; j++) { if (Math.sin(t * .6 + b.f * 40 + j * 2) < .1) continue; const s = P(b.p[0] - cam.fx * b.w, b.p[1] - cam.fy * b.w, b.h * m * (.3 + j * .24)); x.fillStyle = '#FFE0A0'; x.fillRect(s[0] - 1, s[1] - 1, 1.3 + cam.z * .5, 1.3 + cam.z * .5); } }]); }
+    const mp = sortie((int - 3) / 1.2); if (mp > 0) { obj.push([prof3(PK) + 6, () => { for (const o of [0, .33, .66]) { const q = (t * .28 + o) % 1; anneau(PK, 40 * k * .7 + q * 90, 1, '#FFFFFF', .55 * (1 - q) * mp, 2); } parc(t, mp, k); }]); }
     obj.sort((a, b) => b[0] - a[0]).forEach(o => o[1]());
     /* satellites et liaisons */
-    const sat = [0, 1].map(i => { const a = t * .055 + i * 2.6, L = W > 820 ? W - 440 : W; return [L * (.5 + Math.sin(a) * .36), H * ((petit ? .1 : .06) + .035 * Math.cos(a * 1.7)) + i * 8, i]; });
-    const fond = x.createLinearGradient(0, 0, 0, H * .34); fond.addColorStop(0, 'rgba(6,16,38,.95)'); fond.addColorStop(1, 'rgba(6,16,38,0)'); x.fillStyle = fond; x.fillRect(0, 0, W, H * .34);
-    ETOILES.forEach(([a, b, c]) => { x.globalAlpha = (.25 + .6 * Math.abs(Math.sin(t * .7 + c * 9))) * (1 - b) * .9; x.fillStyle = '#DCE9FF'; x.fillRect(a * W, b * H * .24, 1.4, 1.4); }); x.globalAlpha = 1;
-    if (app > 0) camions.forEach((v, i) => { const s = sat[v.z], q = P(v.p[0], v.p[1], 11 * k); x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(q[0], q[1]); if (v.ko) { x.strokeStyle = ROUGE; x.setLineDash([3, 12]); x.globalAlpha = (.25 + .3 * Math.sin(t * 9)) * app; } else { x.strokeStyle = '#8CE8BC'; x.setLineDash([]); x.globalAlpha = .1 * app; } x.lineWidth = 1.1; x.stroke(); x.setLineDash([]); if (!v.ko) { const u = (t * .45 + i * .27) % 1, m = [q[0] + (s[0] - q[0]) * u, q[1] + (s[1] - q[1]) * u]; x.globalAlpha = Math.sin(u * Math.PI) * app; x.fillStyle = '#B9F7D6'; x.beginPath(); x.arc(m[0], m[1], 1.9, 0, 7); x.fill(); } x.globalAlpha = 1; });
-    sat.forEach(([a, b]) => { const s = petit ? .7 : 1.05; x.save(); x.translate(a, b); x.rotate(-.35 + Math.sin(t * .3) * .08); x.scale(s, s); x.fillStyle = '#3B74D6'; x.strokeStyle = '#A9C9FF'; x.lineWidth = 1; for (const d of [-1, 1]) { x.fillRect(d * 20 - 11, -6, 22, 12); x.strokeRect(d * 20 - 11, -6, 22, 12); x.beginPath(); x.moveTo(d * 20, -6); x.lineTo(d * 20, 6); x.stroke(); } x.fillStyle = '#F2F6FF'; x.fillRect(-6, -8, 12, 16); x.fillStyle = '#E0202C'; x.beginPath(); x.arc(0, 11, 3.6, 0, 7); x.fill(); x.restore(); });
-    /* noms */
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; ZONES.forEach((z, i) => { const a = doux((int - 2.6 - i * .15) / .8); if (petit && !z.g) return; const p = P(z.c[0], z.c[1], z.g ? 34 : 20), s = z.g ? borne(25 * cam.e * 1.2, 13, 30) : borne(15 * cam.e * 1.2, 11, 17); x.font = `${z.g ? 700 : 600} ${s}px Poppins,sans-serif`; x.globalAlpha = a * (z.g ? 1 : .85); const lg = x.measureText(z.n).width / 2 + 10; if (z.g) p[0] = borne(p[0], lg, (W > 820 ? W - 450 : W) - lg); x.strokeStyle = 'rgba(7,20,48,.8)'; x.lineWidth = s * .28; x.strokeText(z.n, p[0], p[1]); x.fillStyle = z.g ? '#fff' : '#D5E4FC'; x.fillText(z.n, p[0], p[1]); });
-    { const p = P(-250, 330, 0); x.globalAlpha = .6 * doux((int - 2) / 1); x.font = `italic 500 ${petit ? 11 : 15}px Poppins,sans-serif`; x.fillStyle = '#9CCBFF'; x.fillText('Océan Atlantique', p[0], p[1]); x.globalAlpha = 1; }
-    /* annonces */
-    if (h) { const s = P(h.v.p[0], h.v.p[1], 17 * k), g = P(h.tech.p[0], h.tech.p[1], 13 * k);
-      if (h.fin > 0) { const w = h.fin / 1.6; for (const o of [0, .22, .44]) if (w > o && w < o + 1) anneau(h.v.p, 10 + (w - o) * 190, 2, VERT, (1 - w + o) * .9, 3); bulle(s, 'Signal rétabli', 'Fiche approuvée', VERT, 1 - borne((h.fin - 3.2) / .7)); }
-      else { if (h.rep === 0) bulle(s, 'GPS sans signal', h.v.z ? 'Sidi Bernoussi' : 'Aïn Sebaâ', ROUGE, borne(h.a / .4)); else { const q = P(h.v.p[0], h.v.p[1], 8); x.lineWidth = 5; x.strokeStyle = 'rgba(8,20,46,.8)'; x.beginPath(); x.arc(q[0], q[1], 30 * e + 8, 0, 6.29); x.stroke(); x.strokeStyle = AMBRE; x.beginPath(); x.arc(q[0], q[1], 30 * e + 8, -1.57, -1.57 + 6.283 * h.rep); x.stroke(); for (let i = 0; i < 6; i++) { const w = (t * 2.3 + i * .17) % 1, an = i * 1.9 + Math.floor(t * 2.3 + i * .17); x.globalAlpha = 1 - w; x.fillStyle = '#FFE6A8'; x.fillRect(q[0] + Math.cos(an) * w * 30, q[1] - 10 - Math.abs(Math.sin(an)) * w * 30 + w * w * 22, 2.4, 2.4); } x.globalAlpha = 1; bulle(s, 'Intervention en cours', Math.round(h.rep * 100) + ' %', AMBRE); }
-        if (h.a > 3.1 && h.rep === 0 && (Math.abs(g[0] - s[0]) > 175 || Math.abs(g[1] - s[1]) > 62)) bulle(g, 'Technicien en route', '', AMBRE, borne((h.a - 3.1) / .4)); } }
+    if (!barre) {
+      const sat = [0, 1].map(i => { const a = t * .055 + i * 2.6, L = W > 820 ? W - 440 : W; return [L * (.5 + Math.sin(a) * .36), H * ((petit ? .1 : .06) + .035 * Math.cos(a * 1.7)) + i * 8]; });
+      const fond = x.createLinearGradient(0, 0, 0, H * .3); fond.addColorStop(0, 'rgba(6,16,38,.95)'); fond.addColorStop(1, 'rgba(6,16,38,0)'); x.fillStyle = fond; x.fillRect(0, 0, W, H * .3);
+      ETOILES.forEach(([a, b, c]) => { x.globalAlpha = (.25 + .6 * Math.abs(Math.sin(t * .7 + c * 9))) * (1 - b) * .9; x.fillStyle = '#DCE9FF'; x.fillRect(a * W, b * H * .2, 1.4, 1.4); }); x.globalAlpha = 1;
+      if (app > 0) camions.forEach((v, i) => { if (!vu(v.p, 0)) return; const s = sat[v.z], q = P(v.p[0], v.p[1], 11 * k); x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(q[0], q[1]); x.strokeStyle = '#8CE8BC'; x.globalAlpha = .13 * app; x.lineWidth = 1.1; x.stroke(); for (const o of [0, .5]) { const u = (t * .45 + i * .27 + o) % 1; x.globalAlpha = Math.sin(u * Math.PI) * app; x.fillStyle = '#B9F7D6'; x.beginPath(); x.arc(q[0] + (s[0] - q[0]) * u, q[1] + (s[1] - q[1]) * u, 1.9, 0, 7); x.fill(); } x.globalAlpha = 1; });
+      sat.forEach(([a, b]) => { const s = petit ? .7 : 1.05; x.save(); x.translate(a, b); x.rotate(-.35 + Math.sin(t * .3) * .08); x.scale(s, s); x.fillStyle = '#3B74D6'; x.strokeStyle = '#A9C9FF'; x.lineWidth = 1; for (const d of [-1, 1]) { x.fillRect(d * 20 - 11, -6, 22, 12); x.strokeRect(d * 20 - 11, -6, 22, 12); x.beginPath(); x.moveTo(d * 20, -6); x.lineTo(d * 20, 6); x.stroke(); } x.fillStyle = '#F2F6FF'; x.fillRect(-6, -8, 12, 16); x.fillStyle = '#E0202C'; x.beginPath(); x.arc(0, 11, 3.6, 0, 7); x.fill(); x.restore(); });
+      /* noms */
+      x.textAlign = 'center'; x.textBaseline = 'middle'; ZONES.forEach((z, i) => { const a = doux((int - 2.6 - i * .15) / .8); if (petit && !z.g) return; const p = P(z.c[0], z.c[1], z.g ? 34 : 20); if (p[0] < -40 || p[0] > W + 40 || p[1] < 0 || p[1] > H) return; const s = z.g ? borne(25 * cam.e * 1.2, 13, 32) : borne(15 * cam.e * 1.2, 11, 19); x.font = `${z.g ? 700 : 600} ${s}px Poppins,sans-serif`; x.globalAlpha = a * (z.g ? 1 : .85); const lg = x.measureText(z.n).width / 2 + 10; const mx = (W > 820 ? W - 450 : W) - lg; if (cam.z < 1.1) p[0] = borne(p[0], lg, mx); else x.globalAlpha *= borne((p[0] - lg) / 30 + 1) * borne((mx - p[0]) / 30 + 1); const pq = P(PK[0], PK[1]); const ec = lg + (petit ? 58 : 84) * cam.z ** .4; if (Math.abs(p[0] - pq[0]) < ec && p[1] < pq[1] + 10 && p[1] > pq[1] - (petit ? 130 : 190) * cam.z ** .3) { if (!z.g) return; if (petit && z.p) { p[0] = borne(pq[0], lg, mx); p[1] = pq[1] + 46 * cam.z ** .8; } else p[0] = pq[0] - ec; } if (p[1] > H * .8 || p[0] < lg - 30) return; x.strokeStyle = 'rgba(7,20,48,.8)'; x.lineWidth = s * .28; x.strokeText(z.n, p[0], p[1]); x.fillStyle = z.g ? '#fff' : '#D5E4FC'; x.fillText(z.n, p[0], p[1]); });
+      const p = P(-250, 330, 0); x.globalAlpha = .6 * doux((int - 2) / 1); x.font = `italic 500 ${petit ? 11 : 15}px Poppins,sans-serif`; x.fillStyle = '#9CCBFF'; x.fillText('Océan Atlantique', p[0], p[1]); x.globalAlpha = 1;
+    }
+    if (mp > 0) enseigne(t, mp);
   }
 
+  const temps = () => 1000 / (barre ? 30 : 62);
   function boucle(m) {
-    raf = 0; if (!cv || !cv.offsetParent) return; if (document.hidden) { der = 0; raf = requestAnimationFrame(boucle); return; }
-    const dt = der ? Math.min(.05, (m - der) / 1000) : .016; if (der) { lent = lent * .95 + (m - der) * .05; if (lent > 30 && nbBat > 120) nbBat -= 4; } der = m; t0 += dt; dessiner(t0, dt); raf = requestAnimationFrame(boucle);
+    raf = 0; if (!cv || !cv.offsetParent) return; raf = requestAnimationFrame(boucle); if (document.hidden) { der = 0; return; } if (der && m - der < temps() - 3) return;
+    const dt = der ? Math.min(.06, (m - der) / 1000) : .016, a = performance.now(); der = m; t0 += dt; dessiner(t0, dt); lent = lent * .95 + (performance.now() - a) * .05; if (lent > (barre ? 9 : 15) && nbBat > 110) nbBat -= 5;
   }
-  const taille_ = () => { if (!cv || !cv.offsetParent) return; const r = cv.getBoundingClientRect(); petit = r.width <= 820; dpr = Math.min(devicePixelRatio || 1, petit ? 2 : 1.6); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); if (petit) nbBat = Math.min(nbBat, 260); if (calme) dessiner(4.5, .016); };
+  const mesurer = () => { if (!cv || !cv.offsetParent) return; const r = cv.getBoundingClientRect(); petit = innerWidth <= 820; dpr = Math.min(devicePixelRatio || 1, petit ? 2 : 1.6); W = r.width; H = r.height; if (!W || !H) return; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); if (petit) nbBat = Math.min(nbBat, 300); dessiner(calme ? Math.max(t0, 9) : t0, 0); };
   return {
-    demarrer() {
-      if (!cv) { cv = document.getElementById('carte'); x = cv.getContext('2d'); new ResizeObserver(taille_).observe(cv);
-        const u = document.getElementById('hud'); u.innerHTML = ETAPES.map(e => `<li>${e}</li>`).join(''); hud = [...u.children];
+    /* id : « carte » (connexion) ou « carte-barre » (menu latéral) */
+    demarrer(id) {
+      const c = document.getElementById(id); if (cv === c && raf) return;
+      if (!obs) { obs = new ResizeObserver(mesurer); logo = new Image(); logo.src = LOGO;
         document.getElementById('auth').addEventListener('pointermove', e => { if (e.pointerType === 'mouse') sou = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; });
-        camions = [0, 0, 0, 1, 1, 1, 1].map((z, i) => { const r = trajet(z); return { z, r, x:al() * r.t * .6, p:r.l[0], cap:0, d:i * .31, ko:false }; }); }
-      t0 = 0; der = 0; H0 = null; etape = -1; camions.forEach(c => c.ko = false); taille_(); if (!calme && !raf) raf = requestAnimationFrame(boucle);
+        camions = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const z = i % 2, r = trajet(z, i < 4 ? nParc : undefined); return { z, r, x:i < 4 ? i * 26 : al() * r.t * .6, p:r.l[0], cap:0, d:i * .31, type:[0, 1, 2, 3, 0, 0, 1, 2, 0, 3][i], vit:[30, 21, 24, 32][[0, 1, 2, 3, 0, 0, 1, 2, 0, 3][i]], coul:['#8FD0FF', '#FFC35C', '#9CE9FF', '#FFFFFF'][[0, 1, 2, 3, 0, 0, 1, 2, 0, 3][i]], tr:[], q:0, pause:0 }; }); }
+      if (cv) obs.unobserve(cv); cv = c; x = cv.getContext('2d'); barre = id === 'carte-barre'; if (!barre) t0 = 0; sou = [0, 0]; der = 0; mesurer(); obs.observe(cv); if (!calme && !raf) raf = requestAnimationFrame(boucle);
     }, _test:t => { while (t0 < t) { t0 += .033; dessiner(t0, .033); } }
   };
 })();
@@ -562,7 +595,8 @@ const aller = (p, a = '') => { location.hash = `#/${p}${a ? '/' + encodeURICompo
 const route = () => { let [p, a] = location.hash.replace(/^#\//, '').split('/'); const ok = PAGES[p] && (resp() ? PAGES[p].r : PAGES[p].k); return [ok ? p : resp() ? 'accueil' : 'mestaches', a ? decodeURIComponent(a) : '']; };
 function dessiner() {
   if (!S.moi) return; const [p, a] = route();
-  $('#nav').innerHTML = Object.entries(PAGES).filter(([, d]) => !d.c && (resp() ? d.r : d.k)).map(([k, d]) => { const n = d.n?.() || 0, on = k === p || PAGES[p].de === k; return `<a href="#/${k}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${d.t}${n ? `<i class="${d.calme ? 'calme' : ''}">${n}</i>` : ''}</a>`; }).join('');
+  const menu = Object.entries(PAGES).filter(([, d]) => !d.c && (resp() ? d.r : d.k)).map(([k, d]) => { const n = d.n?.() || 0, on = k === p || PAGES[p].de === k; return `<a href="#/${k}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${d.t}${n ? `<i class="${d.calme ? 'calme' : ''}">${n}</i>` : ''}</a>`; }).join('');
+  if (menu !== S.menu || !$('#nav').firstChild) { $('#nav').innerHTML = S.menu = menu; placerCurseur(); }
   $('#me').innerHTML = `<div><b>${esc(S.moi.nom)}</b>${resp() ? 'Responsable' : 'Technicien'}</div><button data-a="quitter">${LIVE ? 'Se déconnecter' : 'Changer de profil'}</button>`;
   const ex = !LIVE && LocalDB.d.taches.some(t => t.ex), dm = $('#demo'); dm.classList.toggle('hidden', LIVE);
   if (!LIVE) dm.innerHTML = `<span><b>Démonstration.</b> Parc, historique et équipe réels ; ${ex ? 'tâches et fiches d’exemple. ' : ''}Données gardées dans ce navigateur seulement.</span>${ex && resp() ? '<button class="btn sm" data-a="viderExemples">Effacer les exemples</button>' : ''}`;
@@ -570,6 +604,9 @@ function dessiner() {
   document.title = PAGES[p].t + ' · GEOFIX SOS Al Bayda';
   PAGES[p].f($('#p-' + p), a);
 }
+/* Repère lumineux qui glisse vers la page ouverte */
+function placerCurseur() { const a = $('#nav a.on'), c = $('#curseur'); if (!a) return c.style.opacity = 0; c.style.opacity = 1; c.style.top = $('#nav').offsetTop + a.offsetTop + 'px'; c.style.height = a.offsetHeight + 'px'; if (innerWidth <= 820) $('#nav').scrollTo({ left:a.offsetLeft - 60, behavior:'smooth' }); }
+window.addEventListener('resize', () => S.moi && placerCurseur()); document.fonts?.ready.then(() => S.moi && placerCurseur());
 window.addEventListener('hashchange', () => { S.sel.clear(); dessiner(); window.scrollTo(0, 0); });
 
 /* =================================================================
@@ -854,7 +891,7 @@ document.addEventListener('dragend', () => { tire = null; $$('.cible,.tire').for
 const logoAuth = '<div class="auth-logo"><img data-logo alt="SOS Al Bayda"><strong class="gf">GEO<em>FIX</em></strong><span>Interventions sur les équipements GPS</span></div>';
 const poserLogos = () => $$('img[data-logo]').forEach(i => i.src = LOGO);
 function connexion(mode = '') {
-  $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); CARTE.demarrer(); const z = $('#auth-box');
+  $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); CARTE.demarrer('carte'); const z = $('#auth-box');
   if (!LIVE) { LocalDB.ouvrir(); z.innerHTML = logoAuth + `<p class="b">Démonstration : choisissez un profil</p>${LocalDB.d.profils.filter(p => p.actif).map((p, i) => `<button class="compte" data-a="entrer" data-id="${esc(p.id)}"><span class="av" style="background:${COUL[i % COUL.length]}">${esc(ini(p.nom))}</span><span><b>${esc(p.nom)}</b><span class="muted small">${p.role === 'responsable' ? 'Responsable : affecte et approuve' : 'Technicien : intervient et remplit les fiches'}</span></span></button>`).join('')}`; return poserLogos(); }
   const cr = mode === 'creer';
   z.innerHTML = logoAuth + `<form id="fa" style="display:flex;flex-direction:column;gap:14px"><div id="am"></div>${cr ? '<div class="f"><label for="a-nom">Nom complet</label><input id="a-nom" name="nom" autocomplete="name" required></div>' : ''}<div class="f"><label for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" autocomplete="email" required></div><div class="f"><label for="a-mdp">Mot de passe</label><input id="a-mdp" name="mdp" type="password" minlength="6" autocomplete="${cr ? 'new-password' : 'current-password'}" required></div><button class="btn p">${cr ? 'Créer mon compte' : 'Se connecter'}</button></form><button class="lien" data-a="mode">${cr ? 'J’ai déjà un compte' : 'Créer un compte'}</button>`; poserLogos();
@@ -867,7 +904,7 @@ function connexion(mode = '') {
     } catch (x) { dire('Connexion impossible. Vérifiez le réseau.', true); } b.disabled = false;
   };
 }
-async function entrer(p) { S.moi = p; try { if (!LIVE) localStorage.setItem(CLE + '_moi', p.id); } catch (e) {} await DB.charger(); S.moi = prof(p.id) || p; $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden'); dessiner(); }
+async function entrer(p) { S.moi = p; try { if (!LIVE) localStorage.setItem(CLE + '_moi', p.id); } catch (e) {} await DB.charger(); S.moi = prof(p.id) || p; $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden'); dessiner(); CARTE.demarrer('carte-barre'); }
 async function demarrerLive() {
   const { data:{ session } } = await sb.auth.getSession(); if (!session) return connexion();
   const u = session.user, lire = async () => chk(await sb.from('gps_profils').select('*').eq('id', u.id).maybeSingle());
