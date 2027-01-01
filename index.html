@@ -69,9 +69,9 @@ a{color:var(--navy-2)}
 /* emblème maintenance */
 .at svg{display:block;width:100%;height:100%;overflow:visible}.at1{fill:#F0A020;animation:tourne 9s linear infinite}.at2{fill:#8A97AE;animation:tourne 7s linear infinite reverse}.at3{fill:var(--navy);stroke:#fff;stroke-width:5;paint-order:stroke;animation:serre 2.4s ease-in-out infinite}
 @keyframes tourne{to{transform:rotate(360deg)}}@keyframes serre{0%,100%{transform:rotate(30deg)}45%,60%{transform:rotate(62deg)}}
-.titre-at{display:flex;align-items:center;gap:22px}.titre-at .at{width:104px;flex:none}.titre-at .at3,.dispo .at3{fill:#fff;stroke:#0B1E45}
+.titre-at{display:flex;align-items:center;gap:22px}.titre-at .at{width:104px;flex:none}.titre-at .at3{fill:#fff;stroke:#0B1E45}
 .marque{display:grid;grid-template-columns:46px auto;column-gap:10px;justify-content:center;align-items:center;text-align:left;margin-top:8px}.marque .at{grid-row:1/3}.marque .gf{margin:0}.marque small{font-size:10.5px;color:var(--muted);font-weight:500;line-height:1.2}
-.dispo .at.rad{right:16px;top:auto;bottom:58px;width:104px;height:auto;opacity:.95}
+
 
 /* menu animé */
 #side>*{position:relative;flex-shrink:0}.fond-barre{position:absolute!important;inset:0;overflow:hidden}#carte-barre{position:sticky;top:0;width:100%;height:100vh;display:block}
@@ -681,7 +681,7 @@ function pAccueil(z) {
   const ch = affectables().map(p => ({ p, n:S.taches.filter(t => t.technicien_id === p.id && ['affectee','en_cours','en_attente'].includes(t.statut)).length })).filter(x => x.n || x.p.role === 'technicien'), mt = Math.max(1, ...ch.map(x => x.n));
   const c = (i, h, v, l, r) => `<a class="cpt" style="--i:${i}" href="#/${h}"><b class="${r && v ? 'r' : ''}">${v}</b><span>${l}</span></a>`;
   z.innerHTML = `<div class="top"><div><h1>Tableau de bord</h1><p>Équipements GPS, Aïn Sebaâ et Sidi Bernoussi</p></div><div class="actions"><button class="btn p" data-a="nouvelleTache">Nouvelle tâche</button></div></div>
-  <div class="hero"><div class="dispo"><span class="at rad">${svgAtelier}</span>
+  <div class="hero"><div class="dispo">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span class="b">Disponibilité GPS des véhicules</span><a class="btn sm" href="#/rapport">Rapport complet</a></div><div class="val">${taux.toFixed(1).replace('.', ',')}<small> %</small></div><div><div class="jauge"><i style="width:${taux}%"></i></div><p style="margin-top:8px">${ok} communiquent, ${suivis.length - ok} à rétablir sur ${suivis.length}</p></div></div>
     <div class="cpts">${c(0, 'affectation', n(t => t.statut === 'a_affecter'), 'Tâches à affecter')}${c(1, 'suivi', n(t => ['affectee','en_cours','en_attente'].includes(t.statut)), 'Chez les techniciens')}${c(2, 'suivi', n(retard), 'En retard', 1)}${c(3, 'approbation', S.fiches.filter(f => f.statut === 'soumise').length, 'Fiches à approuver')}</div></div>
   <div class="g2"><div class="panel"><div class="ph"><h2>Tâches ouvertes par technicien</h2></div><div class="pb">${ch.map(x => `<div class="barre"><span>${esc(x.p.nom)}</span><div><i style="width:${x.n / mt * 100}%"></i></div><b>${x.n}</b></div>`).join('') || '<p class="muted">Ajoutez les techniciens dans la page Équipe.</p>'}</div></div>
