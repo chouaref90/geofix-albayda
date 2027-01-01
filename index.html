@@ -179,6 +179,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tampon.no{border-color:var(--red);color:var(--red)}.tampon.frais{animation:tampon .5s cubic-bezier(.2,1.5,.5,1) both}
 @keyframes tampon{from{transform:rotate(-24deg) scale(2.6);opacity:0}}
 
+/* ===== Rapport de disponibilité ===== */
+.rapport{background:#fff;color:var(--ink);width:100%;min-width:700px;max-width:960px;margin:0 auto;padding:26px;box-shadow:0 12px 34px rgba(27,52,102,.14);font-size:13px}
+.rapport header{display:flex;align-items:center;gap:20px;background:var(--navy);color:#fff;border-radius:10px;padding:12px 20px 12px 12px;border-bottom:5px solid var(--red)}
+.rl{background:#fff;border-radius:7px;padding:8px 12px;flex:none}.rl img{width:128px;display:block}.rt1{flex:1}.rt1 h2{font-size:23px;line-height:1.15}.rt1 p{color:var(--navy-soft);margin-top:3px;font-size:14px}.rd{text-align:right;flex:none}.rd b{display:block;font-size:17px}.rd span{color:var(--navy-soft)}
+.rk4{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:10px;margin:14px 0 10px}.rk4>div{border:1px solid var(--line);border-radius:8px;padding:11px 14px}.rk4 b{display:block;font-size:29px;line-height:1.1}.rk4 span{color:var(--muted)}.rk4 .g{background:var(--navy-2);border-color:var(--navy-2);color:#fff}.rk4 .g span{color:#DCE6F8}
+.rk{color:var(--red);font-weight:600}.vk{color:var(--green);font-weight:600}.rn{margin-bottom:4px}.rapport h3{font-size:15px;color:var(--navy);margin:18px 0 7px;break-after:avoid}
+.rt{width:100%;border-collapse:collapse;font-size:12px}.rt th{text-align:left;background:#E8EDF6;color:var(--navy);padding:6px 8px;font-weight:600}.rt td{padding:5px 8px;border-bottom:1px solid #E3E7EE;vertical-align:top}.rt tr{break-inside:avoid}.rt .n{text-align:right;width:62px}
+.rb{display:flex;align-items:center;gap:10px}.rb>span{flex:1;height:10px;border-radius:5px;background:#F3C9C6;overflow:hidden}.rb i{display:block;height:100%;background:var(--green)}.rb em{flex:1;font-style:normal;color:var(--muted)}.rb b{width:58px;text-align:right}
+.rapport footer{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+select.btn{padding:0 10px}.dispo .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}.dispo .btn:hover{background:rgba(255,255,255,.25)}
+
 /* ===== Fenêtres ===== */
 dialog{border:0;border-radius:12px;padding:0;width:min(640px,95vw);max-height:92vh;box-shadow:0 20px 60px rgba(20,42,82,.3);color:var(--ink)}
 dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82,.5)}
@@ -209,6 +220,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
 @media print{
   body{background:#fff}body>*:not(#print){display:none!important}#print{display:block}
   #print .feuille{box-shadow:none;padding:0;max-width:none;break-after:page;break-inside:avoid}#print .feuille:last-child{break-after:auto}
+  #print .rapport{box-shadow:none;padding:0;max-width:none;min-width:0;font-size:11.5px}#print .rt{font-size:10.5px}#print .rt td{padding:3.5px 6px}#print .rt th{padding:5px 6px}#print .rt thead{display:table-header-group}#print h3{margin-top:13px}
   #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important}
   #print .fi .hd{grid-template-columns:150px 1fr 175px}#print .fi .z{grid-template-columns:1fr 1fr}#print .fi .tr{grid-template-columns:repeat(3,1fr)}#print .fi .ph4{grid-template-columns:repeat(4,1fr)}
   #print .fi .hd>div+div{border-top:0;border-left:1.5px solid #000}
@@ -248,6 +260,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
     <!-- Une section isolée par page -->
     <section class="page" id="p-accueil"></section>
     <section class="page" id="p-affectation"></section>
+    <section class="page" id="p-rapport"></section>
     <section class="page" id="p-suivi"></section>
     <section class="page" id="p-mestaches"></section>
     <section class="page" id="p-fiches"></section>
@@ -604,6 +617,7 @@ const PAGES = {
   mestaches:{ t:'Mes tâches', k:1, f:pMesTaches, n:() => S.taches.filter(t => ['affectee','en_cours','en_attente'].includes(t.statut)).length },
   fiches:{ t:"Fiches d'intervention", r:1, k:1, f:pFiches }, equipements:{ t:'Équipements', r:1, k:1, f:pEquipements }, historique:{ t:'Historique', r:1, f:pHistorique },
   equipe:{ t:'Équipe', r:1, f:pEquipe, n:() => S.profils.filter(p => !p.actif && !p.vu).length, calme:1 },
+  rapport:{ t:'Rapport de disponibilité GPS', f:pRapport, r:1, c:1, de:'accueil' },
   saisie:{ t:'Saisie de la fiche', f:pSaisie, r:1, k:1, c:1, de:'fiches' }, fiche:{ t:'Fiche', f:pFiche, r:1, k:1, c:1, de:'fiches' }, equipement:{ t:'Équipement', f:pEquipement, r:1, k:1, c:1, de:'equipements' }
 };
 const aller = (p, a = '') => { location.hash = `#/${p}${a ? '/' + encodeURIComponent(a) : ''}`; };
@@ -644,13 +658,38 @@ function pAccueil(z) {
   const c = (i, h, v, l, r) => `<a class="cpt" style="--i:${i}" href="#/${h}"><b class="${r && v ? 'r' : ''}">${v}</b><span>${l}</span></a>`;
   z.innerHTML = `<div class="top"><div><h1>Tableau de bord</h1><p>Équipements GPS, Aïn Sebaâ et Sidi Bernoussi</p></div><div class="actions"><button class="btn p" data-a="nouvelleTache">Nouvelle tâche</button></div></div>
   <div class="hero"><div class="dispo"><svg class="rad" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#5E83C4" stroke-width="2"><circle class="onde" cx="100" cy="100" r="95"/><circle class="onde" cx="100" cy="100" r="95" style="animation-delay:1.4s"/></svg>
-    <div class="b">Disponibilité GPS des véhicules</div><div class="val">${taux.toFixed(1).replace('.', ',')}<small> %</small></div><div><div class="jauge"><i style="width:${taux}%"></i></div><p style="margin-top:8px">${ok} communiquent, ${suivis.length - ok} à rétablir sur ${suivis.length}</p></div></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span class="b">Disponibilité GPS des véhicules</span><a class="btn sm" href="#/rapport">Rapport complet</a></div><div class="val">${taux.toFixed(1).replace('.', ',')}<small> %</small></div><div><div class="jauge"><i style="width:${taux}%"></i></div><p style="margin-top:8px">${ok} communiquent, ${suivis.length - ok} à rétablir sur ${suivis.length}</p></div></div>
     <div class="cpts">${c(0, 'affectation', n(t => t.statut === 'a_affecter'), 'Tâches à affecter')}${c(1, 'suivi', n(t => ['affectee','en_cours','en_attente'].includes(t.statut)), 'Chez les techniciens')}${c(2, 'suivi', n(retard), 'En retard', 1)}${c(3, 'approbation', S.fiches.filter(f => f.statut === 'soumise').length, 'Fiches à approuver')}</div></div>
   <div class="g2"><div class="panel"><div class="ph"><h2>Tâches ouvertes par technicien</h2></div><div class="pb">${ch.map(x => `<div class="barre"><span>${esc(x.p.nom)}</span><div><i style="width:${x.n / mt * 100}%"></i></div><b>${x.n}</b></div>`).join('') || '<p class="muted">Ajoutez les techniciens dans la page Équipe.</p>'}</div></div>
     <div class="panel"><div class="ph"><h2>Interventions par mois</h2><span class="muted small">${mois.length > 1 ? `${mois[0].long} à ${mois[mois.length - 1].long}` : mois[0]?.long || ''}</span></div><div class="pb"><div class="cols">${mois.map(m => `<div title="${m.long} : ${plur(m.n, 'intervention')}"><b>${m.n}</b><i style="height:${m.n / mm * 125}px"></i><span>${m.nom}<br>${m.an}</span></div>`).join('')}</div></div></div></div>
   <div class="panel" style="margin-bottom:16px"><div class="ph"><h2>Équipements dont le GPS est à rétablir</h2>${sansTache.length ? `<button class="btn sm p" data-a="tachesKO">Créer les ${sansTache.length} tâches manquantes</button>` : ''}</div><div class="pb"><div class="kos">${ko.map(e => `<a class="${ouverteSur(e.parc) ? 'pris' : ''}" href="#/equipement/${esc(e.parc)}">${esc(e.parc)}</a>`).join('') || '<span class="muted">Tous les GPS suivis communiquent.</span>'}</div>${ko.length ? '<p class="muted small" style="margin-top:10px">En bleu : une tâche est déjà ouverte. En rouge : rien n’est encore prévu.</p>' : ''}</div></div>
   <div class="g2"><div class="panel"><div class="ph"><h2>Travaux les plus fréquents</h2><span class="muted small">${I.length} interventions</span></div><div class="pb">${causes.map(([k, v]) => `<div class="barre"><span>${esc(k)}</span><div><i style="width:${v / mc * 100}%"></i></div><b>${v}</b></div>`).join('')}</div></div>
     <div class="panel"><div class="ph"><h2>Équipements qui reviennent le plus</h2></div><div class="scroll"><table class="tbl"><thead><tr><th>N° de parc</th><th>Dépôt</th><th>Interventions</th></tr></thead><tbody>${rec.map(([p, v]) => `<tr><td><a class="parc" href="#/equipement/${esc(p)}">${esc(p)}</a></td><td>${esc(eq(p).depot || '—')}</td><td>${v}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+
+/* ---- rapport de disponibilité GPS des véhicules ---- */
+function donneesRapport() {
+  const F = S.filtres.rap ||= { pref:'' }, V = S.equip.filter(e => e.famille === 'vehicule' && (!F.pref || e.prefecture === F.pref)).sort((a, b) => a.prefecture.localeCompare(b.prefecture, 'fr') || a.parc.localeCompare(b.parc));
+  const bilan = l => { const s = l.filter(e => e.gps), ok = s.filter(e => e.gps === 'ok').length; return { nb:l.length, s:s.length, ok, ko:s.length - ok, taux:s.length ? ok / s.length * 100 : null }; };
+  const par = k => [...new Set(V.map(e => e[k] || 'Non précisé'))].map(n => ({ n, ...bilan(V.filter(e => (e[k] || 'Non précisé') === n)) })).sort((a, b) => (a.taux ?? 101) - (b.taux ?? 101) || b.s - a.s || a.n.localeCompare(b.n, 'fr'));
+  const der = {}; interventions().forEach(x => der[x.parc] ||= x);
+  return { F, V, T:bilan(V), prefs:par('prefecture'), types:par('type'), ko:V.filter(e => e.gps === 'ko').map(e => ({ e, t:ouverteSur(e.parc), d:der[e.parc] })), der };
+}
+const pct = v => v == null ? '—' : v.toFixed(1).replace('.', ',') + ' %';
+function rapportHTML() {
+  const { F, V, T, prefs, types, ko, der } = donneesRapport(), prevus = ko.filter(x => x.t).length, ns = T.nb - T.s;
+  const barres = (l, titre) => `<table class="rt"><thead><tr><th>${titre}</th><th class="n">Suivis</th><th class="n">OK</th><th class="n">KO</th><th style="width:38%">Disponibilité</th></tr></thead><tbody>${l.map(x => `<tr><td><b>${esc(x.n)}</b></td><td class="n">${x.s}</td><td class="n">${x.ok}</td><td class="n ${x.ko ? 'rk' : ''}">${x.ko}</td><td><div class="rb">${x.s ? `<span><i style="width:${x.taux}%"></i></span>` : '<em>Non suivi</em>'}<b>${pct(x.taux)}</b></div></td></tr>`).join('')}</tbody></table>`;
+  return `<article class="rapport"><header><div class="rl"><img src="${LOGO}" alt="SOS Al Bayda"></div><div class="rt1"><h2>Disponibilité GPS des véhicules</h2><p>${esc(F.pref || 'Aïn Sebaâ et Sidi Bernoussi')}</p></div><div class="rd"><b>${fD(jour())}</b><span>Situation à ${heure()}</span></div></header>
+    <div class="rk4"><div class="g"><b>${pct(T.taux)}</b><span>de disponibilité</span></div><div><b>${T.s}</b><span>véhicules suivis</span></div><div><b class="vk">${T.ok}</b><span>communiquent</span></div><div><b class="rk">${T.ko}</b><span>à rétablir</span></div></div>
+    <p class="rn">${T.ko ? `${prevus ? `${plur(prevus, 'véhicule')} à rétablir ${prevus > 1 ? 'ont' : 'a'} déjà une tâche ouverte` : 'Aucun véhicule à rétablir n’a encore de tâche ouverte'}${T.ko - prevus && prevus ? `, ${T.ko - prevus} ${T.ko - prevus > 1 ? 'restent' : 'reste'} à planifier` : ''}.` : 'Tous les véhicules suivis communiquent.'}${ns ? ` ${plur(ns, 'véhicule')} sans état GPS, hors calcul : ${esc(V.filter(e => !e.gps).map(e => e.parc).join(', '))}.` : ''}</p>
+    ${F.pref ? '' : `<h3>Par préfecture</h3>${barres(prefs, 'Préfecture')}`}<h3>Par type de véhicule</h3>${barres(types, 'Type')}
+    <h3>Véhicules à rétablir (${ko.length})</h3>${ko.length ? `<table class="rt"><thead><tr><th>N° de parc</th><th>Type</th><th>Préfecture</th><th>Tâche</th><th>Technicien</th><th>Échéance</th><th>Dernière intervention</th></tr></thead><tbody>${ko.map(({ e, t, d }) => `<tr><td><b>${esc(e.parc)}</b></td><td>${esc(e.type)}</td><td style="white-space:nowrap">${esc(e.prefecture)}</td><td>${t ? ST[t.statut][0] + (t.statut === 'en_attente' && t.motif ? ' : ' + esc(t.motif) : '') : '<span class="rk">À planifier</span>'}</td><td>${t?.technicien_id ? esc(nom(t.technicien_id)) : '—'}</td><td>${t ? fD(t.echeance) : '—'}</td><td>${d ? `${fD(d.date)}, ${esc(d.travaux)}` : '—'}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}
+    <h3>Liste complète des véhicules (${V.length})</h3><table class="rt"><thead><tr><th>N° de parc</th><th>Type</th><th>Préfecture</th><th>Immatriculation</th><th>Marque</th><th>IMEI</th><th>Dernière intervention</th><th>GPS</th></tr></thead><tbody>${V.map(e => `<tr><td><b>${esc(e.parc)}</b></td><td>${esc(e.type)}</td><td style="white-space:nowrap">${esc(e.prefecture)}</td><td><bdo dir="ltr">${esc(e.immat || '—')}</bdo></td><td>${esc(e.marque || '—')}</td><td>${esc(e.imei || '—')}</td><td>${der[e.parc] ? fD(der[e.parc].date) : '—'}</td><td>${e.gps === 'ok' ? '<span class="vk">OK</span>' : e.gps === 'ko' ? '<span class="rk">KO</span>' : 'Non suivi'}</td></tr>`).join('')}</tbody></table>
+    <footer>GEOFIX, SOS Al Bayda. Édité par ${esc(S.moi.nom)} le ${fD(jour())} à ${heure()}. Disponibilité = véhicules qui communiquent / véhicules suivis.</footer></article>`;
+}
+function pRapport(z) {
+  const { F } = donneesRapport();
+  z.innerHTML = `<div class="top"><div><h1>Rapport de disponibilité</h1><p>État des GPS au moment de l’édition</p></div><div class="actions"><select class="btn" data-f="rap.pref" aria-label="Préfecture">${opts(['Aïn Sebaâ','Sidi Bernoussi'], F.pref, 'Les deux préfectures')}</select><a class="btn" href="#/accueil">Retour</a><button class="btn" data-a="csvRapport">Exporter pour Excel</button><button class="btn p" data-a="imprimerRapport">Imprimer ou PDF</button></div></div><div class="scroll">${rapportHTML()}</div>`;
 }
 
 function carte(t, o = {}) {
@@ -873,6 +912,12 @@ const A = {
   voirFiche(b) { if (dlg.open) dlg.close(); aller('fiche', b.dataset.id); }, voirEquip(b) { aller('equipement', b.dataset.id); }, imprimer(b) { imprimer([b.dataset.id]); },
   imprimerListe() { const l = filtreFiches().map(f => f.id), s = S.sel.size ? l.filter(i => S.sel.has(i)) : l; if (s.length > 60) return toast('60 fiches au maximum par impression : filtrez ou sélectionnez.', true); imprimer(s); },
   csvFiches() { csv('GEOFIX_fiches_intervention', [['Fiche','Tâche','Date','N° de parc','Type','Préfecture','IMEI','Technicien','Panne','Travaux','Pièces','Début','Fin','Résultat','GPS après','Observations','État','Approuvée par','Le'], ...filtreFiches().map(f => { const e = eq(f.parc); return [f.numero, S.taches.find(t => t.id === f.tache_id)?.numero, fD(f.date_intervention), f.parc, e.type, e.prefecture, e.imei, nom(f.technicien_id), f.panne, f.travaux.join(', '), f.pieces.map(p => `${p.qte} x ${p.nom}`).join(', '), f.debut, f.fin, RES[f.resultat], GA[f.gps_apres], f.observations, SF[f.statut][0], f.statut === 'approuvee' ? nom(f.decide_par) : '', f.statut === 'approuvee' ? fDH(f.decide_le) : '']; })]); },
+  async imprimerRapport() { $('#print').innerHTML = rapportHTML(); const ti = document.title; document.title = `Disponibilite_GPS_${jour()}`; await Promise.all($$('#print img').map(i => i.decode().catch(() => {}))); window.print(); document.title = ti; },
+  csvRapport() {
+    const { F, V, T, prefs, types, der } = donneesRapport(), b = x => [x.n, x.s, x.ok, x.ko, pct(x.taux)], e = ['', 'Suivis', 'Communiquent', 'À rétablir', 'Disponibilité'];
+    csv('GEOFIX_disponibilite_GPS', [['Disponibilité GPS des véhicules', F.pref || 'Aïn Sebaâ et Sidi Bernoussi', `Situation du ${fD(jour())} à ${heure()}`], [], e, b({ ...T, n:'Total' }), [], ['Par préfecture', ...e.slice(1)], ...prefs.map(b), [], ['Par type', ...e.slice(1)], ...types.map(b), [],
+      ['N° de parc','Type','Préfecture','Immatriculation','Marque','IMEI','GPS','Tâche ouverte','Technicien','Échéance','Motif d’attente','Dernière intervention','Travaux'], ...V.map(v => { const t = ouverteSur(v.parc), d = der[v.parc]; return [v.parc, v.type, v.prefecture, v.immat, v.marque, v.imei, v.gps ? v.gps.toUpperCase() : 'Non suivi', t ? ST[t.statut][0] : v.gps === 'ko' ? 'À planifier' : '', t?.technicien_id ? nom(t.technicien_id) : '', t?.echeance ? fD(t.echeance) : '', t?.statut === 'en_attente' ? t.motif : '', d ? fD(d.date) : '', d?.travaux]; })]);
+  },
   csvEquip() { csv('GEOFIX_equipements', [['N° de parc','Type','Préfecture','Secteur','Dépôt','IMEI','N° de téléphone SIM','N° de série SIM','Installé le','GPS','État','Immatriculation','Marque','N° de châssis'], ...S.listeEquip.map(e => [e.parc, e.type, e.prefecture, e.zone, e.depot, e.imei, e.sim_tel, e.sim_serie, e.installe_le ? fD(e.installe_le) : '', e.gps.toUpperCase(), ETAT[e.etat || 'service'][0], e.immat, e.marque, e.chassis])]); },
   csvHisto() { csv('GEOFIX_historique', [['Date','N° de parc','Type','Préfecture','Travaux','Catégories','Lieu','Technicien'], ...filtreHisto().map(x => [fD(x.date), x.parc, eq(x.parc).type, eq(x.parc).prefecture, x.travaux, x.cats.join(', '), x.lieu, x.par])]); },
   equipForm(b) {
