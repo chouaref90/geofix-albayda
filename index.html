@@ -216,11 +216,23 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
   .pied .btn{flex:1}.cols{gap:6px}.cols span{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.alert.bon{background:var(--green-bg);color:var(--green)}
+.fi .vis.v3{grid-template-columns:1fr 1fr 1fr}
+.scan{max-width:520px;padding:18px;display:flex;flex-direction:column;gap:14px}.scan .simu{border-top:1px solid var(--line);padding-top:14px}
+#viseur{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#14264E}#viseur video{width:100%;height:100%;object-fit:cover;display:block}
+#viseur i{position:absolute;inset:17%;border-radius:10px;background:linear-gradient(#fff,#fff) 0 0/38px 4px,linear-gradient(#fff,#fff) 0 0/4px 38px,linear-gradient(#fff,#fff) 100% 0/38px 4px,linear-gradient(#fff,#fff) 100% 0/4px 38px,linear-gradient(#fff,#fff) 0 100%/38px 4px,linear-gradient(#fff,#fff) 0 100%/4px 38px,linear-gradient(#fff,#fff) 100% 100%/38px 4px,linear-gradient(#fff,#fff) 100% 100%/4px 38px;background-repeat:no-repeat}
+#viseur.actif i::after{content:'';position:absolute;left:5%;right:5%;height:2px;background:#FF5048;box-shadow:0 0 12px #FF5048;animation:balaie 2.2s ease-in-out infinite alternate}@keyframes balaie{from{top:6%}to{top:93%}}
+.etqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.etq{background:#fff;border:1px solid #9AA5B8;border-radius:8px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;color:#000;line-height:1.2}
+.etq-h{display:flex;justify-content:space-between;align-items:center;width:100%}.etq-h i{width:62px;height:27px;background:var(--logo) left center/contain no-repeat}.etq-h b{color:#1B3466;font-size:13px}.etq-h em{font-style:normal;color:#C40D1A}
+.etq svg{width:100%;max-width:170px;display:block}.etq strong{font-size:17px;letter-spacing:.01em}.etq span{font-size:12.5px;font-weight:600}.etq small{font-size:10.5px;margin-top:2px}
 #print{display:none}
 @page{size:A4 portrait;margin:10mm}
 @media print{
   body{background:#fff}body>*:not(#print){display:none!important}#print{display:block}
   #print .feuille{box-shadow:none;padding:0;max-width:none;break-after:page;break-inside:avoid}#print .feuille:last-child{break-after:auto}
+  #print .planche{break-after:page;height:276mm;overflow:hidden}#print .planche:last-child{break-after:auto}#print .pl-t{display:flex;justify-content:space-between;align-items:baseline;height:8mm;font-size:12px}#print .pl-t b{font-size:15px}
+  #print .pl-g{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:65.5mm;gap:1.5mm}#print .etq{border-radius:2mm;padding:2mm 2.5mm;break-inside:avoid;justify-content:space-between}#print .etq svg{width:44mm;max-width:none}#print .etq strong{font-size:16px}
   #print .rapport{box-shadow:none;padding:0;max-width:none;min-width:0;font-size:11.5px}#print .rt{font-size:10.5px}#print .rt td{padding:3.5px 6px}#print .rt th{padding:5px 6px}#print .rt thead{display:table-header-group}#print h3{margin-top:13px}
   #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important}
   #print .fi .hd{grid-template-columns:150px 1fr 175px}#print .fi .z{grid-template-columns:1fr 1fr}#print .fi .tr{grid-template-columns:repeat(3,1fr)}#print .fi .ph4{grid-template-columns:repeat(4,1fr)}
@@ -272,6 +284,10 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
     <section class="page" id="p-equipement"></section>
     <section class="page" id="p-historique"></section>
     <section class="page" id="p-equipe"></section>
+    <section class="page" id="p-demandes"></section>
+    <section class="page" id="p-scan"></section>
+    <section class="page" id="p-mesdemandes"></section>
+    <section class="page" id="p-qr"></section>
   </main>
 </div>
 <dialog id="dlg"></dialog>
@@ -510,7 +526,7 @@ const fDH = s => s ? new Date(s).toLocaleString('fr-FR', { day:'2-digit', month:
 const bdg = ([l, c]) => `<span class="badge ${c}">${l}</span>`;
 const plur = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
 const opts = (l, v, vide) => (vide != null ? `<option value="">${vide}</option>` : '') + l.map(o => { const [k, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(t)}</option>`; }).join('');
-const S = { moi:null, profils:[], equip:[], histo:[], taches:[], fiches:[], sel:new Set(), filtres:{}, tampon:null };
+const S = { moi:null, profils:[], equip:[], histo:[], taches:[], fiches:[], demandes:[], sel:new Set(), filtres:{}, tampon:null };
 const eq = p => S.equip.find(e => e.parc === p) || { parc:p, type:'', prefecture:'', zone:'', imei:'', equip:[] };
 const ou = e => [e.depot, e.zone].filter((v, i, l) => v && l.indexOf(v) === i).join(', ') || e.prefecture;
 const ETAT = { service:['En service','b-green'], perdu:['Perdu','b-red'], arret:['En arrêt','b-amber'], retire:['GPS retiré','b-grey'] };
@@ -518,9 +534,10 @@ const prof = id => S.profils.find(p => p.id === id);
 const nom = id => prof(id)?.nom || '—';
 const ini = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const avatar = p => `<span class="av" style="background:${COUL[Math.max(0, S.profils.indexOf(p)) % COUL.length]}">${esc(ini(p.nom))}</span>`;
-const resp = () => S.moi?.role === 'responsable';
+const resp = () => S.moi?.role === 'responsable', dem = () => S.moi?.role === 'demandeur';
+const ROLES = { responsable:'Responsable', technicien:'Technicien', demandeur:'Demandeur' };
 const techs = () => S.profils.filter(p => p.actif && p.role === 'technicien');
-const affectables = () => S.profils.filter(p => p.actif).sort((a, b) => (a.role === 'technicien' ? 0 : 1) - (b.role === 'technicien' ? 0 : 1));
+const affectables = () => S.profils.filter(p => p.actif && p.role !== 'demandeur').sort((a, b) => (a.role === 'technicien' ? 0 : 1) - (b.role === 'technicien' ? 0 : 1));
 const retard = t => t.echeance && t.echeance < jour() && ['a_affecter','affectee','en_cours','en_attente'].includes(t.statut);
 const ouverteSur = p => S.taches.find(t => t.parc === p && OUVERTES.includes(t.statut));
 const ficheDe = tid => S.fiches.find(f => f.tache_id === tid);
@@ -530,7 +547,7 @@ function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className =
 /* =================================================================
    3. Données : démonstration (ce navigateur) ou Supabase (partagé)
    ================================================================= */
-const LIVE = !!(CONFIG.url && CONFIG.anonKey), CLE = 'gps_albayda_demo_2';
+const LIVE = !!(CONFIG.url && CONFIG.anonKey), CLE = 'gps_albayda_demo_3';
 const copie = o => JSON.parse(JSON.stringify(o));
 const LocalDB = {
   d: null,
@@ -545,6 +562,19 @@ const LocalDB = {
     S.histo = DONNEES.histo.map(h => ({ date:h[0], parc:h[1], travaux:h[2], lieu:h[3], cats:h[4] }));
     S.taches = d.taches.filter(t => r || t.technicien_id === m); S.fiches = d.fiches.filter(f => r || f.technicien_id === m);
     S.fiches.forEach(f => f.nb_photos = f.photos.length);
+    S.demandes = (d.demandes || []).filter(x => !dem() || x.demandeur_id === m).map(x => { if (!dem()) return x; const t = d.taches.find(t => t.id === x.tache_id), f = d.fiches.find(f => f.tache_id === x.tache_id), fini = ['a_valider','terminee'].includes(t?.statut); return { ...x, depot:eq(x.parc).depot, tache_statut:t?.statut, motif:t?.motif, technicien:t?.technicien_id && nom(t.technicien_id), travaux:fini ? f?.travaux : null, resultat:fini ? f?.resultat : '' }; });
+  },
+  async scanner(p) { const e = S.equip.find(e => e.parc === p); if (!e) throw Error('Ce numéro de parc n’existe pas dans GEOFIX'); const o = this.d.demandes.find(d => d.parc === p && this.d.taches.some(t => t.id === d.tache_id && ['a_affecter','affectee','en_cours','en_attente'].includes(t.statut))); return { ...e, demande:o?.numero }; },
+  async demander(x) {
+    if (distanceParc(x.pos.lat, x.pos.lon) > RAYON) throw Error('Demande refusée : vous n’êtes pas au parc SOS Al Bayda');
+    const n = `DEM-${new Date().getFullYear()}-${this.num('d')}`, txt = `Demande ${n} de ${S.moi.nom} : ${x.probleme}${x.details ? '. ' + x.details : ''}`; let t = this.d.taches.find(t => t.parc === x.parc && ['a_affecter','affectee','en_cours','en_attente'].includes(t.statut));
+    if (t) { t.description = [t.description, txt].filter(Boolean).join('\n'); this.log(t, `Demande ${n} rattachée`); } else { t = { parc:x.parc, type:x.type, titre:x.titre, description:txt, priorite:'normale', echeance:plus(1) }; await this.creerTaches([t]); }
+    this.d.demandes.push({ id:crypto.randomUUID(), numero:n, parc:x.parc, tache_id:t.id, demandeur_id:S.moi.id, probleme:x.probleme, details:x.details, statut:'ouverte', reserve:'', recu_le:null, cree_le:new Date().toISOString() }); this.garder(); return n;
+  },
+  async recuperer(id, ok, motif = '') {
+    const d = this.d.demandes.find(d => d.id === id), t = this.d.taches.find(t => t.id === d.tache_id); this.log(t, ok ? 'Chariot récupéré, réparation approuvée par le demandeur' : 'Problème signalé à la récupération : ' + motif);
+    if (ok) Object.assign(d, { statut:'recu', recu_le:new Date().toISOString(), reserve:'' }); else if (t.statut === 'a_valider') Object.assign(d, { statut:'reserve', reserve:motif });
+    else { const n = { parc:t.parc, type:t.type, titre:t.titre, description:`Problème signalé à la récupération (${d.numero}) : ${motif}`, priorite:'haute', echeance:plus(1) }; await this.creerTaches([n]); Object.assign(d, { statut:'ouverte', reserve:motif, tache_id:n.id }); } this.garder();
   },
   num(k) { this.d.seq[k]++; return String(this.d.seq[k]).padStart(4, '0'); },
   log(t, txt) { t.journal.push({ t:new Date().toISOString(), par:S.moi?.nom || 'Système', txt }); },
@@ -573,7 +603,7 @@ const LocalDB = {
     const t = this.d.taches.find(x => x.id === p.tache_id); let f = this.d.fiches.find(f => f.tache_id === t.id);
     if (!f) { f = { id:crypto.randomUUID(), numero:`FI-GPS-${new Date().getFullYear()}-${this.num('f')}`, tache_id:t.id, technicien_id:t.technicien_id, parc:t.parc, statut:'brouillon', motif_rejet:'', cree_le:new Date().toISOString() }; this.d.fiches.push(f); }
     const { id, numero, statut, technicien_id, ...champs } = p; Object.assign(f, copie(champs));
-    if (soumettre) { Object.assign(f, { statut:'soumise', soumise_le:new Date().toISOString(), motif_rejet:'', decide_par:null, decide_le:null }); t.statut = 'a_valider'; t.motif = ''; this.log(t, 'Fiche soumise à approbation'); }
+    if (soumettre) { Object.assign(f, { statut:'soumise', soumise_le:new Date().toISOString(), motif_rejet:'', decide_par:null, decide_le:null }); t.statut = 'a_valider'; t.motif = ''; this.d.demandes.forEach(d => { if (d.tache_id === t.id && d.statut === 'reserve') d.statut = 'ouverte'; }); this.log(t, 'Fiche soumise à approbation'); }
     else if (t.statut === 'affectee') { t.statut = 'en_cours'; this.log(t, 'Intervention démarrée'); }
     this.garder(); return f.id;
   },
@@ -592,10 +622,15 @@ const chk = ({ data, error }) => { if (error) throw Error(/violates foreign key/
 async function tout(table, cols, tri, asc = true) { const r = []; for (let i = 0; ; i += 1000) { const d = chk(await sb.from(table).select(cols).order(tri, { ascending:asc }).range(i, i + 999)); r.push(...d); if (d.length < 1000) return r; } }
 const LiveDB = {
   async charger() {
+    if (dem()) { S.profils = [S.moi]; S.demandes = chk(await sb.rpc('gps_mes_demandes')) || []; return; }
     const c = 'id,numero,tache_id,technicien_id,parc,date_intervention,debut,fin,lieu,panne,travaux,pieces,resultat,gps_apres,nouvel_imei,observations,nb_photos,statut,soumise_le,decide_par,decide_le,motif_rejet,cree_le';
-    const [p, e, t, f, h] = await Promise.all([tout('gps_profils', '*', 'nom'), tout('gps_equipements', '*', 'parc'), tout('gps_taches', '*', 'id'), tout('gps_fiches', c, 'id'), S.histo.length ? S.histo : tout('gps_historique', '*', 'id')]);
+    const [p, e, t, f, h, dm] = await Promise.all([tout('gps_profils', '*', 'nom'), tout('gps_equipements', '*', 'parc'), tout('gps_taches', '*', 'id'), tout('gps_fiches', c, 'id'), S.histo.length ? S.histo : tout('gps_historique', '*', 'id'), tout('gps_demandes', '*', 'id').catch(() => null)]);
+    S.sansDemandes = !dm; S.demandes = dm || [];
     t.sort((a, b) => a.cree_le < b.cree_le ? -1 : 1); S.histo = h.sort((a, b) => a.date < b.date ? 1 : -1); Object.assign(S, { profils:p, equip:e, taches:t, fiches:f });
   },
+  async scanner(p) { return chk(await sb.rpc('gps_scan', { p_parc:p })); },
+  async demander(x) { return chk(await sb.rpc('gps_demander', { p_parc:x.parc, p_type:x.type, p_titre:x.titre, p_probleme:x.probleme, p_details:x.details, p_lat:x.pos.lat, p_lon:x.pos.lon, p_precision:x.pos.prec })); },
+  async recuperer(id, ok, motif = '') { chk(await sb.rpc('gps_recuperer', { p_id:id, p_ok:ok, p_motif:motif })); },
   async creerTaches(l) { chk(await sb.from('gps_taches').insert(l.map(({ id, ...x }) => ({ ...x, technicien_id:x.technicien_id || null, echeance:x.echeance || null })))); },
   async majTache(id, p) { if ('echeance' in p) p.echeance ||= null; chk(await sb.from('gps_taches').update(p).eq('id', id)); },
   async statut(id, s, motif = '') { chk(await sb.rpc('gps_tache_statut', { p_id:id, p_statut:s, p_motif:motif })); },
@@ -620,23 +655,25 @@ async function agir(fn, msg) {
    4. Navigation
    ================================================================= */
 const ICO = { accueil:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', affectation:'<circle cx="8" cy="8" r="4"/><path d="M2 21c0-5 3-7 6-7s6 2 6 7M18 7v8M14 11h8"/>', suivi:'<path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z"/>', fiches:'<path d="M6 2h9l4 4v16H6zM9 11h7M9 15h7M9 7h3"/>', approbation:'<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/><path d="M8 12l3 3 5-6"/>', equipements:'<path d="M1 6h13v11H1zM14 10h5l4 4v3h-9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', historique:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', equipe:'<circle cx="9" cy="8" r="4"/><path d="M1 21c0-5 4-7 8-7s8 2 8 7M16 4a4 4 0 010 8M19 14c3 1 4 4 4 7"/>' };
-ICO.mestaches = ICO.suivi;
+ICO.mestaches = ICO.mesdemandes = ICO.suivi; ICO.scan = '<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 7h4v4H7zM13 13h4v4h-4zM14 7h3v3M7 14v3h3"/>'; ICO.demandes = '<path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/>';
 const PAGES = {
   accueil:{ t:'Tableau de bord', r:1, f:pAccueil }, affectation:{ t:'Affectation', r:1, f:pAffectation, n:() => S.taches.filter(t => t.statut === 'a_affecter').length, calme:1 },
   suivi:{ t:'Suivi des tâches', r:1, f:pSuivi }, approbation:{ t:'Approbation', r:1, f:pApprobation, n:() => S.fiches.filter(f => f.statut === 'soumise').length },
   mestaches:{ t:'Mes tâches', k:1, f:pMesTaches, n:() => S.taches.filter(t => ['affectee','en_cours','en_attente'].includes(t.statut)).length },
+  demandes:{ t:'Demandes', r:1, f:pDemandes, n:() => vueDemandes().filter(d => etape(d)[0] === 'Problème signalé').length }, scan:{ t:'Scanner', d:1, f:pScan }, mesdemandes:{ t:'Mes demandes', d:1, f:pMesDemandes, n:() => S.demandes.filter(aRecuperer).length }, qr:{ t:'Codes QR', r:1, c:1, de:'equipements', f:pQR },
   fiches:{ t:"Fiches d'intervention", r:1, k:1, f:pFiches }, equipements:{ t:'Équipements', r:1, k:1, f:pEquipements }, historique:{ t:'Historique', r:1, f:pHistorique },
   equipe:{ t:'Équipe', r:1, f:pEquipe, n:() => S.profils.filter(p => !p.actif && !p.vu).length, calme:1 },
   rapport:{ t:'Rapport de disponibilité GPS', f:pRapport, r:1, c:1, de:'accueil' },
   saisie:{ t:'Saisie de la fiche', f:pSaisie, r:1, k:1, c:1, de:'fiches' }, fiche:{ t:'Fiche', f:pFiche, r:1, k:1, c:1, de:'fiches' }, equipement:{ t:'Équipement', f:pEquipement, r:1, k:1, c:1, de:'equipements' }
 };
 const aller = (p, a = '') => { location.hash = `#/${p}${a ? '/' + encodeURIComponent(a) : ''}`; };
-const route = () => { let [p, a] = location.hash.replace(/^#\//, '').split('/'); const ok = PAGES[p] && (resp() ? PAGES[p].r : PAGES[p].k); return [ok ? p : resp() ? 'accueil' : 'mestaches', a ? decodeURIComponent(a) : '']; };
+const permise = d => resp() ? d.r : dem() ? d.d : d.k;
+const route = () => { let [p, a] = location.hash.replace(/^#\//, '').split('/'); if (p === 'scan' && a && !dem()) p = 'equipement'; /* QR lu par l'équipe de maintenance : fiche du chariot */ const ok = PAGES[p] && permise(PAGES[p]); return [ok ? p : resp() ? 'accueil' : dem() ? 'mesdemandes' : 'mestaches', a ? decodeURIComponent(a) : '']; };
 function dessiner() {
-  if (!S.moi) return; const [p, a] = route();
-  const menu = Object.entries(PAGES).filter(([, d]) => !d.c && (resp() ? d.r : d.k)).map(([k, d]) => { const n = d.n?.() || 0, on = k === p || PAGES[p].de === k; return `<a href="#/${k}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${d.t}${n ? `<i class="${d.calme ? 'calme' : ''}">${n}</i>` : ''}</a>`; }).join('');
+  if (!S.moi) return; const [p, a] = route(); arreterCamera();
+  const menu = Object.entries(PAGES).filter(([, d]) => !d.c && permise(d)).map(([k, d]) => { const n = d.n?.() || 0, on = k === p || PAGES[p].de === k; return `<a href="#/${k}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${d.t}${n ? `<i class="${d.calme ? 'calme' : ''}">${n}</i>` : ''}</a>`; }).join('');
   if (menu !== S.menu || !$('#nav').firstChild) { $('#nav').innerHTML = S.menu = menu; placerCurseur(); }
-  $('#me').innerHTML = `<div><b>${esc(S.moi.nom)}</b>${resp() ? 'Responsable' : 'Technicien'}</div><button data-a="quitter">${LIVE ? 'Se déconnecter' : 'Changer de profil'}</button>`;
+  $('#me').innerHTML = `<div><b>${esc(S.moi.nom)}</b>${ROLES[S.moi.role]}</div><button data-a="quitter">${LIVE ? 'Se déconnecter' : 'Changer de profil'}</button>`;
   const ex = !LIVE && LocalDB.d.taches.some(t => t.ex), dm = $('#demo'); dm.classList.toggle('hidden', LIVE);
   if (!LIVE) dm.innerHTML = `<span><b>Démonstration.</b> Parc, historique et équipe réels ; ${ex ? 'tâches et fiches d’exemple. ' : ''}Données gardées dans ce navigateur seulement.</span>${ex && resp() ? '<button class="btn sm" data-a="viderExemples">Effacer les exemples</button>' : ''}`;
   $$('.page').forEach(s => { const on = s.id === 'p-' + p; if (!on) s.innerHTML = ''; s.classList.toggle('on', on); });
@@ -780,7 +817,7 @@ function pApprobation(z) {
   z.innerHTML = `<div class="top"><div><h1>Approbation</h1><p>${l.length ? plur(l.length, 'fiche attend', 'fiches attendent') + ' votre visa' : 'Aucune fiche en attente'}</p></div>${l.length ? `<div class="actions"><button class="btn" data-a="cocherFiches">${S.sel.size === l.length ? 'Tout décocher' : 'Tout cocher'}</button><button class="btn ok" data-a="approuverSel" ${S.sel.size ? '' : 'disabled'}>Approuver la sélection (${S.sel.size})</button></div>` : ''}</div>
   <div class="panel">${l.map(f => { const t = S.taches.find(t => t.id === f.tache_id), p = prof(f.technicien_id); return `<div class="appr"><input type="checkbox" data-a="cocherF" data-id="${esc(f.id)}" ${S.sel.has(f.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(f.numero)}">
     <div><div><span class="parc">${esc(f.parc)}</span> <span class="muted">${esc(f.numero)}, ${esc(eq(f.parc).type)}</span></div><div>${esc(f.travaux.join(', '))}</div>
-    <div class="faits"><span>${esc(p?.nom || '—')}</span><span>${fD(f.date_intervention)}${duree(f) ? ', ' + duree(f) : ''}</span><span class="badge ${f.resultat === 'resolu' ? 'b-green' : f.resultat === 'partiel' ? 'b-amber' : 'b-red'}">${RES[f.resultat]}</span><span>GPS : ${GA[f.gps_apres]?.toLowerCase()}</span>${f.pieces.length ? `<span>Pièces : ${esc(f.pieces.map(x => `${x.qte} × ${x.nom}`).join(', '))}</span>` : ''}${f.nb_photos ? `<span>${plur(f.nb_photos, 'photo')}</span>` : ''}${t?.directe ? '<span class="badge b-grey">Sans tâche préalable</span>' : ''}</div></div>
+    <div class="faits"><span>${esc(p?.nom || '—')}</span><span>${fD(f.date_intervention)}${duree(f) ? ', ' + duree(f) : ''}</span><span class="badge ${f.resultat === 'resolu' ? 'b-green' : f.resultat === 'partiel' ? 'b-amber' : 'b-red'}">${RES[f.resultat]}</span><span>GPS : ${GA[f.gps_apres]?.toLowerCase()}</span>${f.pieces.length ? `<span>Pièces : ${esc(f.pieces.map(x => `${x.qte} × ${x.nom}`).join(', '))}</span>` : ''}${f.nb_photos ? `<span>${plur(f.nb_photos, 'photo')}</span>` : ''}${t?.directe ? '<span class="badge b-grey">Sans tâche préalable</span>' : ''}${(d => !d ? '' : d.statut === 'recu' ? '<span class="badge b-green">Récupéré par le demandeur</span>' : d.statut === 'reserve' ? `<span class="badge b-red">Problème signalé : ${esc(d.reserve)}</span>` : '<span class="badge b-amber">Pas encore récupéré</span>')(demandeDe(f.tache_id))}</div></div>
     <div class="actions"><a class="btn sm" href="#/fiche/${esc(f.id)}">Voir la fiche</a><button class="btn sm d" data-a="refuser" data-id="${esc(f.id)}">Refuser</button><button class="btn sm ok" data-a="approuver" data-id="${esc(f.id)}">Approuver</button></div></div>`; }).join('') || '<p class="empty">Les fiches soumises par les techniciens apparaîtront ici.</p>'}</div>`;
 }
 
@@ -838,15 +875,15 @@ function pFiches(z) {
   <div class="panel scroll"><table class="tbl"><thead><tr><th></th><th>Fiche</th><th>N° de parc</th><th>Date</th><th>Technicien</th><th>Travaux</th><th>Résultat</th><th>État</th></tr></thead><tbody>${l.slice(0, 300).map(f => `<tr data-a="voirFiche" data-id="${esc(f.id)}"><td><input type="checkbox" data-a="cocherF" data-id="${esc(f.id)}" ${S.sel.has(f.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(f.numero)}"></td><td style="white-space:nowrap"><a href="#/fiche/${esc(f.id)}">${esc(f.numero)}</a></td><td class="parc">${esc(f.parc)}</td><td>${fD(f.date_intervention)}</td><td>${esc(nom(f.technicien_id))}</td><td>${esc(f.travaux.join(', ') || '—')}</td><td>${RES[f.resultat] || '—'}</td><td>${bdg(SF[f.statut])}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Aucune fiche ne correspond.</td></tr>'}</tbody></table></div>`;
 }
 function papier(f) {
-  const e = eq(f.parc), t = S.taches.find(t => t.id === f.tache_id), k = (l, v) => `<div><span class="k">${l} :</span> ${esc(v || '—')}</div>`, c = (o, l) => `<div>${o ? '☒' : '☐'} ${esc(l)}</div>`;
+  const e = eq(f.parc), t = S.taches.find(t => t.id === f.tache_id), dm = demandeDe(f.tache_id), k = (l, v) => `<div><span class="k">${l} :</span> ${esc(v || '—')}</div>`, c = (o, l) => `<div>${o ? '☒' : '☐'} ${esc(l)}</div>`;
   return `<div class="feuille"><div class="fi"><div class="hd"><div><img src="${LOGO}" alt="SOS Al Bayda"></div><div><h2>FICHE D’INTERVENTION<br>ÉQUIPEMENTS GPS</h2></div><div>${k('N°', f.numero)}${k('Date', fD(f.date_intervention))}${k('Tâche', t?.numero)}</div></div>
     <h3>Équipement</h3><div class="z">${k('N° de parc', e.parc)}${k('Type', e.type)}<div><span class="k">Immatriculation :</span> <bdo dir="ltr">${esc(e.immat || '—')}</bdo></div>${k('Marque', e.marque)}${k('Préfecture', e.prefecture)}${k('Secteur', e.zone)}${k('Dépôt', e.depot)}${k('IMEI', e.imei)}${k('N° SIM', e.sim_tel)}${f.nouvel_imei ? k('Nouvel IMEI', f.nouvel_imei) : ''}</div>
-    <h3>Demande et constat</h3><div class="z">${k('Travail demandé', t?.titre)}${k('Priorité', t && PRIO[t.priorite][0])}${k('Panne constatée', f.panne)}${k('Lieu', f.lieu)}${k('Début', f.debut)}${k('Fin', f.fin + (duree(f) ? ` (${duree(f)})` : ''))}</div>
+    <h3>Demande et constat</h3><div class="z">${k('Travail demandé', t?.titre)}${k('Priorité', t && PRIO[t.priorite][0])}${dm ? k('Demandé par', `${nom(dm.demandeur_id)}, ${dm.numero}`) + k('Problème signalé', [dm.probleme, dm.details].filter(Boolean).join('. ')) : ''}${k('Panne constatée', f.panne)}${k('Lieu', f.lieu)}${k('Début', f.debut)}${k('Fin', f.fin + (duree(f) ? ` (${duree(f)})` : ''))}</div>
     <h3>Travaux réalisés</h3><div class="tr">${[...new Set([...TRAVAUX, ...f.travaux])].map(x => c(f.travaux.includes(x), x)).join('')}</div>
     <h3>Pièces utilisées</h3><div class="z">${f.pieces.map(p => `<div>${p.qte} × ${esc(p.nom)}</div>`).join('') || '<div>Aucune</div>'}</div>
     <h3>Résultat</h3><div class="tr">${Object.entries(RES).map(([v, l]) => c(f.resultat === v, l)).join('')}${Object.entries(GA).map(([v, l]) => c(f.gps_apres === v, 'GPS : ' + l.toLowerCase())).join('')}</div><div class="z un" style="padding-top:0"><span class="k">Observations :</span> ${esc(f.observations || '—')}</div>
     ${f.photos.length ? `<h3>Photos</h3><div class="ph4">${f.photos.map((p, i) => `<img src="${esc(p)}" alt="Photo ${i + 1}">`).join('')}</div>` : ''}
-    <div class="vis"><div><div class="k">Technicien : ${esc(nom(f.technicien_id))}</div></div><div><div class="k">Responsable${f.decide_par ? ' : ' + esc(nom(f.decide_par)) : ''}</div>${f.decide_le && ['approuvee','rejetee'].includes(f.statut) ? `<div>${f.statut === 'approuvee' ? 'Visa' : 'Refus'} le ${fDH(f.decide_le)}</div>` : '<div>En attente de visa</div>'}${f.statut === 'rejetee' ? `<div>Motif : ${esc(f.motif_rejet)}</div>` : ''}</div></div>
+    <div class="vis ${dm ? 'v3' : ''}"><div><div class="k">Technicien : ${esc(nom(f.technicien_id))}</div></div><div><div class="k">Responsable${f.decide_par ? ' : ' + esc(nom(f.decide_par)) : ''}</div>${f.decide_le && ['approuvee','rejetee'].includes(f.statut) ? `<div>${f.statut === 'approuvee' ? 'Visa' : 'Refus'} le ${fDH(f.decide_le)}</div>` : '<div>En attente de visa</div>'}${f.statut === 'rejetee' ? `<div>Motif : ${esc(f.motif_rejet)}</div>` : ''}</div>${dm ? `<div><div class="k">Demandeur : ${esc(nom(dm.demandeur_id))}</div><div>${dm.recu_le ? 'Récupéré et approuvé le ' + fDH(dm.recu_le) : dm.statut === 'reserve' ? 'Problème signalé : ' + esc(dm.reserve) : 'Récupération non confirmée'}</div></div>` : ''}</div>
     ${f.statut === 'approuvee' ? `<div class="tampon ${S.tampon === f.id ? 'frais' : ''}">APPROUVÉE</div>` : f.statut === 'rejetee' ? '<div class="tampon no">REFUSÉE</div>' : ''}</div></div>`;
 }
 async function pFiche(z, id) {
@@ -860,14 +897,14 @@ function csv(nomF, lignes) { const c = v => { let s = String(v ?? ''); if (/^(\d
 function pEquipements(z) {
   const F = S.filtres.equ ||= { q:'', fam:'', pref:'', gps:'', dep:'', etat:'' }, nb = Object.fromEntries(compter(interventions(), x => x.parc));
   const l = S.listeEquip = S.equip.filter(e => (!F.fam || e.famille === F.fam) && (!F.pref || e.prefecture === F.pref) && (!F.gps || e.gps === F.gps) && (!F.dep || e.depot === F.dep) && (!F.etat || (e.etat || 'service') === F.etat) && (!F.q || na([e.parc, e.type, e.immat, e.imei, e.zone, e.depot, e.chassis, e.sim_tel, e.sim_serie].join(' ')).includes(na(F.q))));
-  z.innerHTML = `<div class="top"><div><h1>Équipements</h1><p>${S.equip.filter(e => e.famille === 'vehicule').length} véhicules et ${S.equip.filter(e => e.famille === 'chariot').length} chariots</p></div>${resp() ? '<div class="actions"><button class="btn" data-a="csvEquip">Exporter pour Excel</button><button class="btn p" data-a="equipForm">Ajouter un équipement</button></div>' : ''}</div>
+  z.innerHTML = `<div class="top"><div><h1>Équipements</h1><p>${S.equip.filter(e => e.famille === 'vehicule').length} véhicules et ${S.equip.filter(e => e.famille === 'chariot').length} chariots</p></div>${resp() ? '<div class="actions"><a class="btn" href="#/qr">Codes QR</a><button class="btn" data-a="csvEquip">Exporter pour Excel</button><button class="btn p" data-a="equipForm">Ajouter un équipement</button></div>' : ''}</div>
   <div class="filters"><input type="search" data-f="equ.q" value="${esc(F.q)}" placeholder="N° de parc, IMEI, SIM, immatriculation" aria-label="Rechercher"><select data-f="equ.fam" aria-label="Famille">${opts([['vehicule','Véhicules'],['chariot','Chariots']], F.fam, 'Véhicules et chariots')}</select><select data-f="equ.pref" aria-label="Préfecture">${opts(['Aïn Sebaâ','Sidi Bernoussi'], F.pref, 'Toutes préfectures')}</select><select data-f="equ.gps" aria-label="GPS">${opts([['ok','GPS OK'],['ko','GPS KO']], F.gps, 'Tous les GPS')}</select><select data-f="equ.dep" aria-label="Dépôt">${opts([...new Set(S.equip.map(e => e.depot).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')), F.dep, 'Tous les dépôts')}</select><select data-f="equ.etat" aria-label="État">${opts(Object.entries(ETAT).map(([k, v]) => [k, v[0]]), F.etat, 'Tous les états')}</select></div>
   <div class="panel scroll"><table class="tbl"><thead><tr><th>N° de parc</th><th>Type</th><th>Secteur</th><th>Dépôt</th><th>IMEI</th><th>N° SIM</th><th>GPS</th><th>Interventions</th></tr></thead><tbody>${l.slice(0, 200).map(e => `<tr data-a="voirEquip" data-id="${esc(e.parc)}"><td><a class="parc" href="#/equipement/${esc(e.parc)}">${esc(e.parc)}</a></td><td>${esc(e.type)}</td><td>${esc(e.zone || e.prefecture)}</td><td>${esc(e.depot || '—')}</td><td>${esc(e.imei || '—')}</td><td>${esc(e.sim_tel || '—')}${e.etat && e.etat !== 'service' ? '<br>' + bdg(ETAT[e.etat]) : ''}</td><td>${e.gps ? bdg(e.gps === 'ok' ? ['OK','b-green'] : ['KO','b-red']) : '—'}</td><td>${nb[e.parc] || 0}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Aucun équipement ne correspond.</td></tr>'}</tbody></table></div>${l.length > 200 ? `<p class="muted small" style="margin-top:8px">200 premiers sur ${l.length} : précisez la recherche.</p>` : ''}`;
 }
 function pEquipement(z, p) {
   const e = S.equip.find(e => e.parc === p); if (!e) { z.innerHTML = '<div class="panel empty">Équipement introuvable.</div>'; return; }
   const I = interventions().filter(x => x.parc === p), t = ouverteSur(p), k = (l, v) => `<div class="f"><span class="l">${l}</span><div>${v || '—'}</div></div>`;
-  z.innerHTML = `<div class="top"><div><h1>${esc(p)}</h1><p>${esc(e.type)}, ${esc(e.prefecture)}</p></div><div class="actions"><a class="btn" href="#/equipements">Retour</a>${resp() ? `<button class="btn" data-a="equipForm" data-id="${esc(p)}">Modifier</button><button class="btn p" data-a="nouvelleTache" data-parc="${esc(p)}">Nouvelle tâche</button>` : `<button class="btn p" data-a="directe" data-parc="${esc(p)}">Intervenir</button>`}</div></div>
+  z.innerHTML = `<div class="top"><div><h1>${esc(p)}</h1><p>${esc(e.type)}, ${esc(e.prefecture)}</p></div><div class="actions"><a class="btn" href="#/equipements">Retour</a>${resp() ? `<a class="btn" href="#/qr/${esc(p)}">Code QR</a><button class="btn" data-a="equipForm" data-id="${esc(p)}">Modifier</button><button class="btn p" data-a="nouvelleTache" data-parc="${esc(p)}">Nouvelle tâche</button>` : `<button class="btn p" data-a="directe" data-parc="${esc(p)}">Intervenir</button>`}</div></div>
   ${t ? `<div class="alert" style="margin-bottom:14px">Une tâche est ouverte : ${esc(t.titre)}, ${ST[t.statut][0].toLowerCase()}${t.technicien_id ? ', ' + esc(nom(t.technicien_id)) : ''}.</div>` : ''}
   <div class="panel" style="margin-bottom:16px"><div class="pb row">${k('GPS', e.gps ? bdg(e.gps === 'ok' ? ['OK','b-green'] : ['KO','b-red']) : '')}${e.etat && e.etat !== 'service' ? k('État', bdg(ETAT[e.etat])) : ''}${k('IMEI', esc(e.imei))}${k('N° de téléphone SIM', esc(e.sim_tel))}${k('N° de série SIM', `<span style="overflow-wrap:anywhere">${esc(e.sim_serie)}</span>`)}${k('Installé le', e.installe_le ? fD(e.installe_le) : '')}${k('Immatriculation', e.immat && `<bdo dir="ltr">${esc(e.immat)}</bdo>`)}${k('Marque', esc(e.marque))}${k('N° de châssis', esc(e.chassis))}${k('Secteur', esc(e.zone))}${k('Dépôt', esc(e.depot))}${e.equip?.length ? k('Capteurs suivis', esc(e.equip.join(', '))) : ''}</div></div>
   <div class="panel"><div class="ph"><h2>${plur(I.length, 'intervention')}</h2></div><div class="pb">${I.length ? `<ul class="journal">${I.map(x => `<li><b>${fD(x.date)}</b>${x.lieu ? `, <span class="muted">${esc(x.lieu)}</span>` : ''}<div>${x.fiche ? `<a href="#/fiche/${esc(x.fiche)}">${esc(x.travaux)}</a>` : esc(x.travaux)}</div></li>`).join('')}</ul>` : '<p class="muted">Aucune intervention enregistrée.</p>'}</div></div>`;
@@ -880,9 +917,124 @@ function pHistorique(z) {
   <div class="panel scroll"><table class="tbl"><thead><tr><th>Date</th><th>N° de parc</th><th>Travaux</th><th>Lieu</th><th>Technicien</th></tr></thead><tbody>${l.slice(0, 200).map(x => `<tr><td>${fD(x.date)}</td><td><a class="parc" href="#/equipement/${esc(x.parc)}">${esc(x.parc)}</a></td><td>${x.fiche ? `<a href="#/fiche/${esc(x.fiche)}">${esc(x.travaux)}</a>` : esc(x.travaux)}</td><td>${esc(x.lieu || '—')}</td><td>${esc(x.par || '—')}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucune intervention.</td></tr>'}</tbody></table></div>${l.length > 200 ? `<p class="muted small" style="margin-top:8px">200 plus récentes sur ${l.length}. L’export contient tout.</p>` : ''}`;
 }
 function pEquipe(z) {
-  z.innerHTML = `<div class="top"><div><h1>Équipe</h1><p>${LIVE ? 'Chaque personne crée son compte, puis vous l’activez ici.' : 'Responsables et techniciens'}</p></div>${LIVE ? '' : '<div class="actions"><button class="btn p" data-a="profilForm">Ajouter une personne</button></div>'}</div>
-  <div class="techs">${S.profils.map(p => { const o = S.taches.filter(t => t.technicien_id === p.id && ['affectee','en_cours','en_attente'].includes(t.statut)).length, a = S.fiches.filter(f => f.technicien_id === p.id && f.statut === 'approuvee').length; return `<div class="panel"><div class="ph" style="justify-content:flex-start">${avatar(p)}<div style="flex:1"><b>${esc(p.nom)}</b><div class="muted small">${p.role === 'responsable' ? 'Responsable' : 'Technicien'}${p.prefecture ? ', ' + esc(p.prefecture) : ''}</div></div>${p.actif ? '' : bdg(['Inactif','b-amber'])}</div><div class="pb"><p class="small">${plur(o, 'tâche ouverte', 'tâches ouvertes')}, ${plur(a, 'fiche approuvée', 'fiches approuvées')}${p.telephone ? '<br>' + esc(p.telephone) : ''}</p><div class="actions" style="margin-top:12px"><button class="btn sm" data-a="profilForm" data-id="${esc(p.id)}">Modifier</button>${p.actif ? '' : `<button class="btn sm ok" data-a="activer" data-id="${esc(p.id)}">Activer</button>`}</div></div></div>`; }).join('')}</div>`;
+  z.innerHTML = `<div class="top"><div><h1>Équipe</h1><p>${LIVE ? 'Chaque personne crée son compte, puis vous l’activez ici.' : 'Responsables, techniciens et demandeurs'}</p></div>${LIVE ? '' : '<div class="actions"><button class="btn p" data-a="profilForm">Ajouter une personne</button></div>'}</div>
+  <div class="techs">${S.profils.map(p => { const o = S.taches.filter(t => t.technicien_id === p.id && ['affectee','en_cours','en_attente'].includes(t.statut)).length, a = S.fiches.filter(f => f.technicien_id === p.id && f.statut === 'approuvee').length; return `<div class="panel"><div class="ph" style="justify-content:flex-start">${avatar(p)}<div style="flex:1"><b>${esc(p.nom)}</b><div class="muted small">${ROLES[p.role]}${p.prefecture ? ', ' + esc(p.prefecture) : ''}</div></div>${p.actif ? '' : bdg(['Inactif','b-amber'])}</div><div class="pb"><p class="small">${p.role === 'demandeur' ? plur(S.demandes.filter(d => d.demandeur_id === p.id).length, 'demande') : `${plur(o, 'tâche ouverte', 'tâches ouvertes')}, ${plur(a, 'fiche approuvée', 'fiches approuvées')}`}${p.telephone ? '<br>' + esc(p.telephone) : ''}</p><div class="actions" style="margin-top:12px"><button class="btn sm" data-a="profilForm" data-id="${esc(p.id)}">Modifier</button>${p.actif ? '' : `<button class="btn sm ok" data-a="activer" data-id="${esc(p.id)}">Activer</button>`}</div></div></div>`; }).join('')}</div>`;
 }
+
+/* =================================================================
+   7 bis. Demandes par QR code (profil demandeur)
+   ================================================================= */
+const RAYON = 300; // mètres autour du parc ; même valeur dans la base (gps_rayon_parc)
+const SITE = 'https://geofix-albayda.vercel.app/'; // adresse inscrite dans les codes QR
+const PROBLEMES = [['Batterie déchargée','Batterie'],['Ne se charge pas','Port USB / connecteur'],['Câble débranché ou abîmé','Câble'],['Boîtier cassé','Boîtier'],['Boîtier mal fixé','Boîtier'],['Boîtier perdu','Boîtier'],['Pas de signal GPS','Pas de signal GPS'],['Autre problème','Autre']];
+const distanceParc = (la, lo) => { const r = Math.PI / 180, a = Math.sin((la - PARC.lat) * r / 2) ** 2 + Math.cos(la * r) * Math.cos(PARC.lat * r) * Math.sin((lo - PARC.lon) * r / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(a)); };
+const metres = d => d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d) + ' m';
+/* Étape lisible d'une demande */
+function etape(d) {
+  const s = d.tache_statut;
+  if (d.statut === 'recu') return ['Récupéré','b-green'];
+  if (d.statut === 'reserve' && s === 'a_valider') return ['Problème signalé','b-red'];
+  return { affectee:['Technicien désigné','b-blue'], en_cours:['En réparation','b-blue'], en_attente:['En attente','b-red'], a_valider:['À récupérer','b-amber'], terminee:['À récupérer','b-amber'], annulee:['Annulée','b-grey'] }[s] || ['Envoyée','b-grey'];
+}
+const aRecuperer = d => d.statut !== 'recu' && ['a_valider','terminee'].includes(d.tache_statut);
+/* Côté maintenance, l'état vient de la tâche liée */
+const vueDemandes = () => S.demandes.map(d => { const t = S.taches.find(t => t.id === d.tache_id); return { ...d, tache_statut:d.tache_statut ?? t?.statut, technicien_id:t?.technicien_id }; }).sort((a, b) => a.cree_le < b.cree_le ? 1 : -1);
+const demandeDe = tid => S.demandes.find(d => d.tache_id === tid);
+
+/* ---- position du téléphone ---- */
+let POS = null, simule = 'parc';
+function localiser() {
+  if (!LIVE) return Promise.resolve(simule === 'parc' ? { lat:PARC.lat + .0003, lon:PARC.lon, prec:12, t:Date.now() } : { lat:PARC.lat + .02, lon:PARC.lon, prec:12, t:Date.now() });
+  return new Promise((ok, non) => {
+    if (!navigator.geolocation) return non(Error('Ce téléphone ne donne pas sa position.'));
+    let m = null; const fin = () => { clearTimeout(h); navigator.geolocation.clearWatch(w); }, h = setTimeout(() => { fin(); m ? ok(m) : non(Error('Position introuvable. Activez la localisation du téléphone et placez-vous à ciel ouvert.')); }, 15000);
+    const w = navigator.geolocation.watchPosition(p => { const c = p.coords; if (!m || c.accuracy < m.prec) m = { lat:c.latitude, lon:c.longitude, prec:c.accuracy, t:Date.now() }; if (m.prec <= 40) { fin(); ok(m); } },
+      e => { if (e.code === 1) { fin(); non(Error('Localisation refusée. Autorisez la position pour ce site dans les réglages du navigateur, puis réessayez.')); } }, { enableHighAccuracy:true, maximumAge:0 });
+  });
+}
+
+/* ---- lecture du QR ---- */
+let camera = null;
+function arreterCamera() { if (!camera) return; camera.fini = true; camera.flux?.getTracks().forEach(t => t.stop()); camera = null; }
+const lireCode = s => { const m = String(s).match(/#\/scan\/([^/?#\s]+)/); const v = (m ? decodeURIComponent(m[1]) : String(s)).trim().toUpperCase(); return /^[A-Z]{2,6}\d{3,5}(-\d+)?$/.test(v) ? v : ''; };
+async function ouvrirCamera() {
+  arreterCamera(); const c = camera = { fini:false }, v = $('#cam');
+  try {
+    c.flux = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ ideal:1280 } }, audio:false });
+    if (c.fini) return c.flux.getTracks().forEach(t => t.stop());
+    v.srcObject = c.flux; await v.play(); $('#viseur').classList.add('actif');
+    let det = null; try { if (window.BarcodeDetector && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({ formats:['qr_code'] }); } catch (e) {}
+    if (!det) await chargerScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', () => window.jsQR);
+    const k = document.createElement('canvas'), x = k.getContext('2d', { willReadFrequently:true });
+    while (!c.fini) {
+      let s = ''; if (v.videoWidth) { if (det) s = (await det.detect(v).catch(() => []))[0]?.rawValue || ''; else { const e = Math.min(1, 720 / v.videoWidth); k.width = v.videoWidth * e; k.height = v.videoHeight * e; x.drawImage(v, 0, 0, k.width, k.height); s = jsQR(x.getImageData(0, 0, k.width, k.height).data, k.width, k.height)?.data || ''; } }
+      if (c.fini) return; if (s) { const p = lireCode(s); if (p) { navigator.vibrate?.(80); arreterCamera(); return aller('scan', p); } $('#cam-m').textContent = 'Ce code n’est pas une étiquette GEOFIX.'; }
+      await new Promise(r => setTimeout(r, 140));
+    }
+  } catch (e) { if (c.fini) return; arreterCamera(); const m = $('#cam-m'); if (m) m.textContent = e.name === 'NotAllowedError' ? 'Caméra refusée. Autorisez-la pour ce site, ou scannez avec l’appareil photo du téléphone.' : 'Caméra indisponible ici. Scannez l’étiquette avec l’appareil photo du téléphone.'; $('#viseur')?.classList.remove('actif'); }
+}
+
+/* ---- page : scanner puis décrire le problème ---- */
+let D = null; // demande en cours de saisie
+async function pScan(z, parc) {
+  if (!parc) {
+    D = null; z.innerHTML = `<div class="top"><div><h1>Scanner un chariot</h1><p>Visez l’étiquette QR collée sur le chariot.</p></div></div>
+    <div class="panel scan"><div id="viseur"><video id="cam" playsinline muted></video><i></i></div><p id="cam-m" class="muted" role="status"></p><button class="btn p" data-a="camera">Ouvrir la caméra</button>
+    ${LIVE ? '' : `<div class="f simu"><label for="sim-p">Démonstration : choisir un chariot à la place du scan</label><select id="sim-p">${opts(S.equip.filter(e => e.famille === 'chariot').slice(0, 60).map(e => e.parc), '', 'Choisir')}</select></div>`}</div>`;
+    if (!LIVE) $('#sim-p').onchange = e => e.target.value && aller('scan', e.target.value); return;
+  }
+  if (D?.parc !== parc) { D = { parc, probleme:'', details:'', e:null, pos:null }; z.innerHTML = '<div class="empty">Chargement…</div>'; const moi = D; try { moi.e = await DB.scanner(parc); } catch (e) { moi.err = e.message; } if (D !== moi || route()[1] !== parc) return; }
+  const e = D.e;
+  if (!e || e.demande) { const m = D.err || `Une demande est déjà en cours pour ce chariot (${e.demande}).`; D = null; z.innerHTML = `<div class="top"><div><h1>${esc(parc)}</h1>${e ? `<p>${esc([e.type, e.depot].filter(Boolean).join(', '))}</p>` : ''}</div></div><div class="alert err" style="margin-bottom:14px">${esc(m)}</div><div class="actions"><a class="btn p" href="#/scan">Scanner un autre chariot</a><a class="btn" href="#/mesdemandes">Mes demandes</a></div>`; return; }
+  z.innerHTML = `<form id="fdm" autocomplete="off"><div class="top"><div><h1>${esc(parc)}</h1><p>${esc([e.type, e.depot && 'dépôt ' + e.depot, e.prefecture].filter(Boolean).join(', '))}</p></div></div>
+  <div class="panel bloc"><div class="ph"><h2>Présence au parc</h2></div><div class="pb"><div id="pres" class="alert" role="status"></div><div class="actions"><button type="button" class="btn sm" data-a="position">Vérifier à nouveau</button>${LIVE ? '' : `<button type="button" class="btn sm" data-a="simuler">Démonstration : simuler « ${simule === 'parc' ? 'hors du parc' : 'au parc'} »</button>`}</div></div></div>
+  <div class="panel bloc"><div class="ph"><h2>Nature du problème</h2></div><div class="pb"><div class="chips">${PROBLEMES.map(([p]) => `<label class="chip"><input type="radio" name="probleme" value="${esc(p)}" ${D.probleme === p ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}</div><div class="f"><label for="dd">Précisions</label><textarea id="dd" name="details" maxlength="500" placeholder="Facultatif, sauf pour « Autre problème »">${esc(D.details)}</textarea></div></div></div>
+  <div class="pied"><a class="btn" href="#/scan">Annuler</a><button class="btn p" id="env" disabled>Envoyer la demande</button></div></form>`;
+  const f = $('#fdm'); f.oninput = () => { const d = new FormData(f); D.probleme = d.get('probleme') || ''; D.details = d.get('details').trim(); };
+  f.onsubmit = async ev => {
+    ev.preventDefault(); if (!D.probleme) return toast('Choisissez la nature du problème.', true); if (D.probleme === 'Autre problème' && !D.details) return toast('Décrivez le problème dans « Précisions ».', true);
+    if (Date.now() - POS.t > 120000 && !await A.position()) return;
+    const type = PROBLEMES.find(p => p[0] === D.probleme)[1], x = { parc, type, titre:TITRE[type] === 'À préciser' ? 'Contrôler l’équipement GPS' : TITRE[type], probleme:D.probleme, details:D.details, pos:POS };
+    const n = await agir(async () => { const n = await DB.demander(x); D = null; return n; }); if (n) { aller('mesdemandes'); toast(`Demande ${n} envoyée.`); }
+  };
+  A.position();
+}
+
+function pMesDemandes(z) {
+  const l = vueDemandes().sort((a, b) => aRecuperer(b) - aRecuperer(a)), n = l.filter(aRecuperer).length;
+  z.innerHTML = `<div class="top"><div><h1>Mes demandes</h1><p>${n ? plur(n, 'chariot à récupérer', 'chariots à récupérer') : plur(l.length, 'demande')}</p></div><div class="actions"><a class="btn p" href="#/scan">Scanner un chariot</a></div></div>
+  <div class="miss">${l.map((d, i) => { const e = etape(d); return `<article class="panel mission" style="--c:${{ 'b-green':'#1D6B47', 'b-red':'#C40D1A', 'b-amber':'#D98A12', 'b-blue':'#284F98' }[e[1]] || '#9AA5B8'};--i:${Math.min(i, 8)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><span class="parc">${esc(d.parc)}</span>${bdg(e)}</div>
+    <div><div class="b">${esc(d.probleme)}</div>${d.details ? `<div>${esc(d.details)}</div>` : ''}<div class="muted small">${esc(d.numero)}, ${fDH(d.cree_le)}${d.depot ? ', ' + esc(d.depot) : ''}</div></div>
+    ${d.technicien ? `<div class="small">Technicien : ${esc(d.technicien)}</div>` : ''}${d.tache_statut === 'en_attente' && d.motif ? `<div class="alert">En attente : ${esc(d.motif)}</div>` : ''}${d.travaux?.length ? `<div class="small">Travaux : ${esc(d.travaux.join(', '))}${d.resultat ? ` (${RES[d.resultat].toLowerCase()})` : ''}</div>` : ''}${d.reserve && d.statut !== 'recu' ? `<div class="alert err">Vous avez signalé : ${esc(d.reserve)}</div>` : ''}${d.recu_le ? `<div class="small muted">Récupéré et approuvé le ${fDH(d.recu_le)}</div>` : ''}
+    ${aRecuperer(d) ? `<div class="actions"><button class="btn ok" data-a="recupere" data-id="${esc(d.id)}">J’ai récupéré, j’approuve</button>${d.statut === 'reserve' ? '' : `<button class="btn d" data-a="reserve" data-id="${esc(d.id)}">Problème persiste</button>`}</div>` : ''}</article>`; }).join('')}</div>${l.length ? '' : '<div class="panel empty">Aucune demande. Au parc, scannez l’étiquette du chariot à réparer.</div>'}`;
+}
+
+/* ---- côté responsable : toutes les demandes ---- */
+const ETAPES = ['Envoyée','Technicien désigné','En réparation','En attente','À récupérer','Problème signalé','Récupéré','Annulée'];
+function filtreDemandes() { const F = S.filtres.dem ||= { q:'', et:'', du:'', au:'' }; return vueDemandes().filter(d => (!F.et || etape(d)[0] === F.et) && (!F.du || jour(new Date(d.cree_le)) >= F.du) && (!F.au || jour(new Date(d.cree_le)) <= F.au) && (!F.q || na([d.numero, d.parc, d.probleme, d.details, eq(d.parc).depot, nom(d.demandeur_id)].join(' ')).includes(na(F.q)))); }
+const SANS_BASE = '<div class="alert" style="margin-bottom:14px">Les demandes ne sont pas encore installées dans la base : exécutez <b>profil-demandeur-qr.sql</b> dans Supabase.</div>';
+function pDemandes(z) {
+  const l = filtreDemandes(), F = S.filtres.dem;
+  z.innerHTML = `<div class="top"><div><h1>Demandes</h1><p>${plur(l.length, 'demande')} par QR code</p></div><div class="actions"><a class="btn" href="#/qr">Codes QR</a><button class="btn" data-a="csvDemandes" ${l.length ? '' : 'disabled'}>Exporter pour Excel</button></div></div>${S.sansDemandes ? SANS_BASE : ''}
+  <div class="filters"><input type="search" data-f="dem.q" value="${esc(F.q)}" placeholder="N° de parc, demandeur, dépôt" aria-label="Rechercher"><select data-f="dem.et" aria-label="Étape">${opts(ETAPES, F.et, 'Toutes les étapes')}</select><input type="date" data-f="dem.du" value="${F.du}" aria-label="Du"><input type="date" data-f="dem.au" value="${F.au}" aria-label="Au"></div>
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Demande</th><th>N° de parc</th><th>Dépôt</th><th>Problème</th><th>Demandeur</th><th>Technicien</th><th>Étape</th><th>Récupéré le</th></tr></thead><tbody>${l.slice(0, 300).map(d => `<tr data-a="ouvrirTache" data-id="${esc(d.tache_id)}" tabindex="0"><td>${esc(d.numero)}<div class="muted small">${fDH(d.cree_le)}</div></td><td class="parc">${esc(d.parc)}</td><td>${esc(eq(d.parc).depot || '—')}</td><td>${esc(d.probleme)}${d.details ? `<div class="muted small">${esc(d.details)}</div>` : ''}${d.reserve && d.statut !== 'recu' ? `<div class="small r">À la récupération : ${esc(d.reserve)}</div>` : ''}</td><td>${esc(nom(d.demandeur_id))}</td><td>${esc(nom(d.technicien_id))}</td><td>${bdg(etape(d))}</td><td>${d.recu_le ? fDH(d.recu_le) : '—'}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Aucune demande.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---- étiquettes ---- */
+const codeQR = p => { const q = qrcode(0, 'Q'); q.addData(SITE + '#/scan/' + encodeURIComponent(p)); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) { let w = 1; while (x + w < n && q.isDark(y, x + w)) w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w; } return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="Code QR ${esc(p)}"><path fill="#fff" d="M-3-3h${n + 6}v${n + 6}h-${n + 6}z"/><path d="${d}"/></svg>`; };
+const etiquette = e => `<div class="etq"><div class="etq-h"><i></i><b>GEO<em>FIX</em></b></div>${codeQR(e.parc)}<strong>${esc(e.parc)}</strong><span>${esc(e.depot || e.zone || e.prefecture)}</span><small>Scannez pour demander une réparation</small></div>`;
+function filtreQR() { const F = S.filtres.qr ||= { q:'', fam:'chariot', dep:'' }; return S.equip.filter(e => (!F.fam || e.famille === F.fam) && (!F.dep || e.depot === F.dep) && (!F.q || na([e.parc, e.depot, e.zone].join(' ')).includes(na(F.q)))).sort((a, b) => a.prefecture.localeCompare(b.prefecture, 'fr') || a.depot.localeCompare(b.depot, 'fr') || a.parc.localeCompare(b.parc)); }
+/* planches A4 de 12 étiquettes, chaque dépôt commence une nouvelle page */
+function planches(l) { const g = {}; l.forEach(e => (g[e.prefecture + '|' + e.depot] ||= []).push(e)); return Object.values(g).map(m => { const p = Math.ceil(m.length / 12); return [...Array(p)].map((_, i) => `<div class="planche"><div class="pl-t"><b>${esc(m[0].depot || 'Sans dépôt')}</b><span>${esc(m[0].prefecture)}, ${plur(m.length, 'étiquette')}, page ${i + 1} sur ${p}</span></div><div class="pl-g">${m.slice(i * 12, i * 12 + 12).map(etiquette).join('')}</div></div>`).join(''); }).join(''); }
+async function pQR(z, parc) {
+  if (parc) { S.filtres.qr = { q:parc, fam:'', dep:'' }; return history.replaceState(null, '', '#/qr'), dessiner(); }
+  const l = filtreQR(), F = S.filtres.qr;
+  z.innerHTML = `<div class="top"><div><h1>Codes QR</h1><p>${plur(l.length, 'étiquette')}, 12 par page A4, classées par dépôt</p></div><div class="actions"><a class="btn" href="#/equipements">Retour</a><button class="btn p" data-a="imprimerQR" ${l.length ? '' : 'disabled'}>Imprimer ou PDF</button></div></div>
+  <div class="filters"><input type="search" data-f="qr.q" value="${esc(F.q)}" placeholder="N° de parc, dépôt" aria-label="Rechercher"><select data-f="qr.fam" aria-label="Famille">${opts([['chariot','Chariots'],['vehicule','Véhicules']], F.fam, 'Véhicules et chariots')}</select><select data-f="qr.dep" aria-label="Dépôt">${opts([...new Set(S.equip.map(e => e.depot).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')), F.dep, 'Tous les dépôts')}</select></div><div class="etqs" id="etqs"><p class="muted">Chargement…</p></div>`;
+  try { await chargerQR(); } catch (e) { const x = $('#etqs'); if (x) x.innerHTML = '<div class="alert err">Connexion internet nécessaire pour préparer les codes.</div>'; return; }
+  if (route()[0] === 'qr' && $('#etqs')) $('#etqs').innerHTML = l.slice(0, 24).map(etiquette).join('') + (l.length > 24 ? `<p class="muted small" style="grid-column:1/-1">Aperçu des 24 premières ; l’impression contient les ${l.length}.</p>` : '') || '<p class="muted">Aucun équipement ne correspond.</p>';
+}
+const chargerQR = () => chargerScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', () => window.qrcode);
 
 /* =================================================================
    8. Fenêtres
@@ -973,11 +1125,29 @@ const A = {
   },
   profilForm(b) {
     const p = prof(b.dataset.id) || { nom:'', role:'technicien', telephone:'', prefecture:'', actif:true }, moi = p.id === S.moi.id;
-    fenetre(p.id ? 'Modifier la personne' : 'Ajouter une personne', `<div class="f"><label for="p1">Nom complet</label><input id="p1" name="nom" value="${esc(p.nom)}" required></div><div class="row"><div class="f"><label for="p2">Rôle</label><select id="p2" name="role" ${moi ? 'disabled' : ''}>${opts([['technicien','Technicien'],['responsable','Responsable']], p.role)}</select></div><div class="f"><label for="p3">Préfecture</label><select id="p3" name="prefecture">${opts(['Aïn Sebaâ','Sidi Bernoussi'], p.prefecture, 'Toutes')}</select></div><div class="f"><label for="p4">Téléphone</label><input id="p4" name="telephone" type="tel" value="${esc(p.telephone)}"></div><div class="f"><label for="p5">Accès</label><select id="p5" name="actif" ${moi ? 'disabled' : ''}>${opts([['1','Actif'],['0','Inactif']], p.actif ? '1' : '0')}</select></div></div>`, fermerBtn + '<button class="btn p">Enregistrer</button>');
+    fenetre(p.id ? 'Modifier la personne' : 'Ajouter une personne', `<div class="f"><label for="p1">Nom complet</label><input id="p1" name="nom" value="${esc(p.nom)}" required></div><div class="row"><div class="f"><label for="p2">Rôle</label><select id="p2" name="role" ${moi ? 'disabled' : ''}>${opts([['technicien','Technicien'],['demandeur','Demandeur'],['responsable','Responsable']], p.role)}</select></div><div class="f"><label for="p3">Préfecture</label><select id="p3" name="prefecture">${opts(['Aïn Sebaâ','Sidi Bernoussi'], p.prefecture, 'Toutes')}</select></div><div class="f"><label for="p4">Téléphone</label><input id="p4" name="telephone" type="tel" value="${esc(p.telephone)}"></div><div class="f"><label for="p5">Accès</label><select id="p5" name="actif" ${moi ? 'disabled' : ''}>${opts([['1','Actif'],['0','Inactif']], p.actif ? '1' : '0')}</select></div></div>`, fermerBtn + '<button class="btn p">Enregistrer</button>');
     dlg.valider = async d => { if (!d.nom.trim()) return toast('Indiquez le nom.', true); if (await agir(() => DB.sauverProfil({ ...p, ...d, nom:d.nom.trim(), role:d.role || p.role, actif:d.actif ? d.actif === '1' : p.actif }), 'Enregistré.')) { if (moi) { S.moi = prof(p.id); dessiner(); } dlg.close(); } };
   },
-  activer(b) { agir(() => DB.sauverProfil({ ...prof(b.dataset.id), actif:true }), 'Compte activé.'); },
-  viderExemples() { confirmer('Effacer les exemples', 'Les tâches et fiches d’exemple seront supprimées. Le parc, l’historique, l’équipe et ce que vous avez créé restent.', 'Effacer', () => agir(async () => { const d = LocalDB.d; d.taches = d.taches.filter(t => !t.ex); const r = new Set(d.taches.map(t => t.id)); d.fiches = d.fiches.filter(f => r.has(f.tache_id)); LocalDB.garder(); }, 'Exemples effacés.')); },
+  activer(b) {
+    const p = prof(b.dataset.id); fenetre('Activer le compte', `<p><b>${esc(p.nom)}</b> pourra se connecter avec ce rôle :</p><div class="f"><label for="ac">Rôle</label><select id="ac" name="role">${opts([['technicien','Technicien : intervient et remplit les fiches'],['demandeur','Demandeur : scanne un chariot et demande une réparation'],['responsable','Responsable : affecte et approuve']], p.role)}</select></div>`, fermerBtn + '<button class="btn p">Activer</button>');
+    dlg.valider = async d => { if (await agir(() => DB.sauverProfil({ ...p, role:d.role, actif:true }), 'Compte activé.')) dlg.close(); };
+  },
+  camera() { $('#cam-m').textContent = ''; ouvrirCamera(); },
+  async position() {
+    const z = $('#pres'), b = $('#env'), moi = D; if (!z) return false; z.className = 'alert'; z.textContent = 'Recherche de votre position…'; b.disabled = true; POS = null;
+    try {
+      const p = await localiser(); if (D !== moi || !$('#pres')) return false; const d = distanceParc(p.lat, p.lon), ici = $('#pres');
+      if (p.prec > 150) throw Error(`Position trop imprécise (${metres(p.prec)}). Placez-vous à ciel ouvert, puis vérifiez à nouveau.`);
+      if (d > RAYON) throw Error(`Vous êtes à ${metres(d)} du parc SOS Al Bayda. La demande n’est possible que sur place.`);
+      POS = p; ici.className = 'alert bon'; ici.textContent = 'Vous êtes au parc SOS Al Bayda.'; $('#env').disabled = false; return true;
+    } catch (e) { const ici = $('#pres'); if (D === moi && ici) { ici.className = 'alert err'; ici.textContent = e.message; } return false; }
+  },
+  simuler() { simule = simule === 'parc' ? 'loin' : 'parc'; dessiner(); },
+  recupere(b) { const d = S.demandes.find(d => d.id === b.dataset.id); confirmer('Approuver la réparation', `Vous confirmez avoir récupéré <b>${esc(d.parc)}</b> et que le problème « ${esc(d.probleme)} » est réparé.`, 'J’approuve', () => agir(() => DB.recuperer(d.id, true), 'Réparation approuvée.')); },
+  reserve(b) { const id = b.dataset.id; demander('Problème persiste', 'Ce qui ne va pas, transmis au responsable', 'Envoyer', ['Ne se charge toujours pas','Batterie faible','Boîtier mal fixé','Chariot non trouvé'], m => agir(() => DB.recuperer(id, false, m), 'Problème transmis au responsable.')); },
+  async imprimerQR() { $('#print').innerHTML = planches(filtreQR()); const ti = document.title; document.title = 'Codes_QR_GEOFIX'; window.print(); document.title = ti; },
+  csvDemandes() { csv('GEOFIX_demandes', [['Demande','Date','N° de parc','Préfecture','Dépôt','Problème','Précisions','Demandeur','Distance du parc (m)','Technicien','Étape','Problème à la récupération','Récupéré le'], ...filtreDemandes().map(d => { const e = eq(d.parc); return [d.numero, fDH(d.cree_le), d.parc, e.prefecture, e.depot, d.probleme, d.details, nom(d.demandeur_id), d.distance_m, d.technicien_id ? nom(d.technicien_id) : '', etape(d)[0], d.reserve, d.recu_le ? fDH(d.recu_le) : '']; })]); },
+  viderExemples() { confirmer('Effacer les exemples', 'Les tâches et fiches d’exemple seront supprimées. Le parc, l’historique, l’équipe et ce que vous avez créé restent.', 'Effacer', () => agir(async () => { const d = LocalDB.d; d.taches = d.taches.filter(t => !t.ex); const r = new Set(d.taches.map(t => t.id)); d.fiches = d.fiches.filter(f => r.has(f.tache_id)); d.demandes = d.demandes.filter(x => r.has(x.tache_id)); LocalDB.garder(); }, 'Exemples effacés.')); },
   async quitter() { if (LIVE) await sb.auth.signOut(); S.moi = null; location.hash = ''; S.histo = []; E = null; S.sel.clear(); try { localStorage.removeItem(CLE + '_moi'); } catch (e) {} connexion(); },
   entrer(b) { entrer(LocalDB.d.profils.find(p => p.id === b.dataset.id)); }, mode() { connexion($('#a-nom') ? '' : 'creer'); }, reessayer() { demarrerLive(); }
 };
@@ -996,10 +1166,10 @@ document.addEventListener('dragend', () => { tire = null; $$('.cible,.tire').for
    9. Connexion et démarrage
    ================================================================= */
 const logoAuth = '<div class="auth-logo"><img data-logo alt="SOS Al Bayda"><strong class="gf">GEO<em>FIX</em></strong><span>Maintenance et réparation GPS</span></div>';
-const poserLogos = () => { $$('img[data-logo]').forEach(i => i.src = LOGO); };
+const poserLogos = () => { document.documentElement.style.setProperty('--logo', `url(${LOGO})`); $$('img[data-logo]').forEach(i => i.src = LOGO); };
 function connexion(mode = '') {
   $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); CARTE.demarrer('carte'); const z = $('#auth-box');
-  if (!LIVE) { LocalDB.ouvrir(); z.innerHTML = logoAuth + `<p class="b">Démonstration : choisissez un profil</p>${LocalDB.d.profils.filter(p => p.actif).map((p, i) => `<button class="compte" data-a="entrer" data-id="${esc(p.id)}"><span class="av" style="background:${COUL[i % COUL.length]}">${esc(ini(p.nom))}</span><span><b>${esc(p.nom)}</b><span class="muted small">${p.role === 'responsable' ? 'Responsable : affecte et approuve' : 'Technicien : intervient et remplit les fiches'}</span></span></button>`).join('')}`; return poserLogos(); }
+  if (!LIVE) { LocalDB.ouvrir(); z.innerHTML = logoAuth + `<p class="b">Démonstration : choisissez un profil</p>${LocalDB.d.profils.filter(p => p.actif).map((p, i) => `<button class="compte" data-a="entrer" data-id="${esc(p.id)}"><span class="av" style="background:${COUL[i % COUL.length]}">${esc(ini(p.nom))}</span><span><b>${esc(p.nom)}</b><span class="muted small">${{ responsable:'Responsable : affecte et approuve', technicien:'Technicien : intervient et remplit les fiches', demandeur:'Demandeur : scanne et demande une réparation' }[p.role]}</span></span></button>`).join('')}`; return poserLogos(); }
   const cr = mode === 'creer';
   z.innerHTML = logoAuth + `<form id="fa" style="display:flex;flex-direction:column;gap:14px"><div id="am"></div>${cr ? '<div class="f"><label for="a-nom">Nom complet</label><input id="a-nom" name="nom" autocomplete="name" required></div>' : ''}<div class="f"><label for="a-mail">E-mail</label><input id="a-mail" name="email" type="email" autocomplete="email" required></div><div class="f"><label for="a-mdp">Mot de passe</label><input id="a-mdp" name="mdp" type="password" minlength="6" autocomplete="${cr ? 'new-password' : 'current-password'}" required></div><button class="btn p">${cr ? 'Créer mon compte' : 'Se connecter'}</button></form><button class="lien" data-a="mode">${cr ? 'J’ai déjà un compte' : 'Créer un compte'}</button>`; poserLogos();
   $('#fa').onsubmit = async e => {
@@ -1024,7 +1194,7 @@ async function demarrerLive() {
   poserLogos();
   if (LIVE) { if (!window.supabase) { document.body.insertAdjacentHTML('afterbegin', '<p class="alert err">Connexion internet nécessaire.</p>'); return; } sb = window.supabase.createClient(CONFIG.url, CONFIG.anonKey); await demarrerLive();
     /* Actualisation toutes les 45 s, jamais pendant une saisie */
-    setInterval(async () => { const a = document.activeElement; if (!S.moi || occupe || tire || dlg.open || document.hidden || S.sel.size || ['saisie','fiche'].includes(route()[0]) || a?.matches('input,select,textarea')) return; try { await DB.charger(); const y = scrollY; dessiner(); scrollTo(0, y); } catch (e) {} }, 45000);
+    setInterval(async () => { const a = document.activeElement; if (!S.moi || occupe || tire || dlg.open || document.hidden || S.sel.size || ['saisie','fiche','scan','qr'].includes(route()[0]) || a?.matches('input,select,textarea')) return; try { await DB.charger(); const y = scrollY; dessiner(); scrollTo(0, y); } catch (e) {} }, 45000);
   } else if (typeof DONNEES === 'undefined') { $('#auth').classList.remove('hidden'); $('#auth-box').innerHTML = logoAuth + '<div class="alert">Application non reliée : ouvrez index.html et renseignez CONFIG.url et CONFIG.anonKey (Supabase, Project Settings, API).</div>'; poserLogos(); }
   else { LocalDB.ouvrir(); let id; try { id = localStorage.getItem(CLE + '_moi'); } catch (e) {} const p = LocalDB.d.profils.find(p => p.id === id && p.actif); p ? entrer(p) : connexion(); }
 })();
