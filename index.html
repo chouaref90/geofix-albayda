@@ -513,7 +513,7 @@ const opts = (l, v, vide) => (vide != null ? `<option value="">${vide}</option>`
 const S = { moi:null, profils:[], equip:[], histo:[], taches:[], fiches:[], sel:new Set(), filtres:{}, tampon:null };
 const eq = p => S.equip.find(e => e.parc === p) || { parc:p, type:'', prefecture:'', zone:'', imei:'', equip:[] };
 const ou = e => [e.depot, e.zone].filter((v, i, l) => v && l.indexOf(v) === i).join(', ') || e.prefecture;
-const ETAT = { service:['En service','b-green'], perdu:['Perdu','b-red'], arret:['En arrêt','b-amber'] };
+const ETAT = { service:['En service','b-green'], perdu:['Perdu','b-red'], arret:['En arrêt','b-amber'], retire:['GPS retiré','b-grey'] };
 const prof = id => S.profils.find(p => p.id === id);
 const nom = id => prof(id)?.nom || '—';
 const ini = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
