@@ -128,8 +128,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
 .barre{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:14px;padding:5px 0}
 .barre div{height:16px;display:flex;border-radius:3px;gap:2px}.barre div i{display:block;height:100%;background:var(--navy-2);border-radius:3px;transform-origin:left;animation:pousse .8s both}.barre b{text-align:right;font-variant-numeric:tabular-nums}
-.cols{display:flex;align-items:flex-end;gap:5px;height:190px}.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;gap:3px}
-.cols div:nth-child(even) span{visibility:hidden}.cols i{background:var(--navy-2);border-radius:3px 3px 0 0;transform-origin:bottom;animation:monte .7s both;min-height:1px}.cols span{color:var(--muted);font-size:11px;white-space:nowrap;height:16px}
+.cols{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:190px}.cols div{flex:1;max-width:84px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;gap:3px}
+.cols i{background:var(--navy-2);border-radius:3px 3px 0 0;transform-origin:bottom;animation:monte .7s both;min-height:1px}.cols span{color:var(--muted);font-size:13px;line-height:1.25;height:34px}
 .kos{display:flex;flex-wrap:wrap;gap:6px}.kos a{padding:5px 10px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;font-size:13px;text-decoration:none}.kos a.pris{background:var(--blue-bg);color:var(--blue)}
 
 /* ===== Affectation ===== */
@@ -201,7 +201,7 @@ dialog[open]{animation:entre .25s both}dialog::backdrop{background:rgba(20,42,82
   #main{padding:18px 14px 40px}h1{font-size:22px}.cpts{grid-template-columns:1fr 1fr}.top .actions .btn{flex:1}.top .actions{width:100%}
   .appr{grid-template-columns:24px 1fr}.appr .actions{grid-column:1/-1}.appr .actions .btn{flex:1}
   .feuille{padding:10px}.fi .hd{grid-template-columns:1fr}.fi .hd>div+div{border-left:0;border-top:1px solid #000}.fi .z{grid-template-columns:1fr}.fi .tr,.fi .ph4{grid-template-columns:1fr 1fr}
-  .pied .btn{flex:1}.cols span:nth-last-child(1){font-size:10px}
+  .pied .btn{flex:1}.cols{gap:6px}.cols span{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 #print{display:none}
@@ -636,8 +636,8 @@ const compter = (l, k) => Object.entries(l.reduce((o, x) => { for (const v of []
 function pAccueil(z) {
   const suivis = S.equip.filter(e => e.gps && e.famille === 'vehicule'), ko = S.equip.filter(e => e.gps === 'ko'), ok = suivis.filter(e => e.gps === 'ok').length, taux = suivis.length ? ok / suivis.length * 100 : 0;
   const n = f => S.taches.filter(f).length, I = interventions(), sansTache = ko.filter(e => !ouverteSur(e.parc));
-  const lundi = new Date(); lundi.setHours(12, 0, 0, 0); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
-  const sem = [...Array(16)].map((_, i) => { const a = new Date(lundi); a.setDate(a.getDate() - 7 * (15 - i)); const b = new Date(a); b.setDate(b.getDate() + 7); return { a:jour(a), n:I.filter(x => x.date >= jour(a) && x.date < jour(b)).length }; }), ms = Math.max(1, ...sem.map(s => s.n));
+  /* du premier mois connu au mois en cours, 12 au maximum */
+  const auj = new Date(), prem = I.length ? I[I.length - 1].date.slice(0, 7) : '', mois = [...Array(12)].map((_, i) => { const d = new Date(auj.getFullYear(), auj.getMonth() - 11 + i, 1, 12), k = jour(d).slice(0, 7); return { k, nom:d.toLocaleDateString('fr-FR', { month:'short' }), an:d.getFullYear(), long:d.toLocaleDateString('fr-FR', { month:'long', year:'numeric' }), n:I.filter(x => x.date?.startsWith(k)).length }; }).filter(m => m.k >= prem), mm = Math.max(1, ...mois.map(m => m.n));
   const causes = compter(I, x => x.cats).slice(0, 7), mc = causes[0]?.[1] || 1;
   const rec = compter(I, x => x.parc).slice(0, 8);
   const ch = affectables().map(p => ({ p, n:S.taches.filter(t => t.technicien_id === p.id && ['affectee','en_cours','en_attente'].includes(t.statut)).length })).filter(x => x.n || x.p.role === 'technicien'), mt = Math.max(1, ...ch.map(x => x.n));
@@ -647,10 +647,10 @@ function pAccueil(z) {
     <div class="b">Disponibilité GPS des véhicules</div><div class="val">${taux.toFixed(1).replace('.', ',')}<small> %</small></div><div><div class="jauge"><i style="width:${taux}%"></i></div><p style="margin-top:8px">${ok} communiquent, ${suivis.length - ok} à rétablir sur ${suivis.length}</p></div></div>
     <div class="cpts">${c(0, 'affectation', n(t => t.statut === 'a_affecter'), 'Tâches à affecter')}${c(1, 'suivi', n(t => ['affectee','en_cours','en_attente'].includes(t.statut)), 'Chez les techniciens')}${c(2, 'suivi', n(retard), 'En retard', 1)}${c(3, 'approbation', S.fiches.filter(f => f.statut === 'soumise').length, 'Fiches à approuver')}</div></div>
   <div class="g2"><div class="panel"><div class="ph"><h2>Tâches ouvertes par technicien</h2></div><div class="pb">${ch.map(x => `<div class="barre"><span>${esc(x.p.nom)}</span><div><i style="width:${x.n / mt * 100}%"></i></div><b>${x.n}</b></div>`).join('') || '<p class="muted">Ajoutez les techniciens dans la page Équipe.</p>'}</div></div>
-    <div class="panel"><div class="ph"><h2>Interventions par semaine</h2><span class="muted small">16 dernières semaines</span></div><div class="pb"><div class="cols">${sem.map(s => `<div title="Semaine du ${fD(s.a)} : ${s.n}"><b>${s.n || ''}</b><i style="height:${s.n / ms * 135}px"></i><span>${s.a.slice(8)}/${s.a.slice(5, 7)}</span></div>`).join('')}</div></div></div></div>
+    <div class="panel"><div class="ph"><h2>Interventions par mois</h2><span class="muted small">${mois.length > 1 ? `${mois[0].long} à ${mois[mois.length - 1].long}` : mois[0]?.long || ''}</span></div><div class="pb"><div class="cols">${mois.map(m => `<div title="${m.long} : ${plur(m.n, 'intervention')}"><b>${m.n}</b><i style="height:${m.n / mm * 125}px"></i><span>${m.nom}<br>${m.an}</span></div>`).join('')}</div></div></div></div>
   <div class="panel" style="margin-bottom:16px"><div class="ph"><h2>Équipements dont le GPS est à rétablir</h2>${sansTache.length ? `<button class="btn sm p" data-a="tachesKO">Créer les ${sansTache.length} tâches manquantes</button>` : ''}</div><div class="pb"><div class="kos">${ko.map(e => `<a class="${ouverteSur(e.parc) ? 'pris' : ''}" href="#/equipement/${esc(e.parc)}">${esc(e.parc)}</a>`).join('') || '<span class="muted">Tous les GPS suivis communiquent.</span>'}</div>${ko.length ? '<p class="muted small" style="margin-top:10px">En bleu : une tâche est déjà ouverte. En rouge : rien n’est encore prévu.</p>' : ''}</div></div>
   <div class="g2"><div class="panel"><div class="ph"><h2>Travaux les plus fréquents</h2><span class="muted small">${I.length} interventions</span></div><div class="pb">${causes.map(([k, v]) => `<div class="barre"><span>${esc(k)}</span><div><i style="width:${v / mc * 100}%"></i></div><b>${v}</b></div>`).join('')}</div></div>
-    <div class="panel"><div class="ph"><h2>Équipements qui reviennent le plus</h2></div><div class="scroll"><table class="tbl"><thead><tr><th>N° de parc</th><th>Secteur</th><th>Interventions</th></tr></thead><tbody>${rec.map(([p, v]) => `<tr><td><a class="parc" href="#/equipement/${esc(p)}">${esc(p)}</a></td><td>${esc(ou(eq(p)))}</td><td>${v}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+    <div class="panel"><div class="ph"><h2>Équipements qui reviennent le plus</h2></div><div class="scroll"><table class="tbl"><thead><tr><th>N° de parc</th><th>Dépôt</th><th>Interventions</th></tr></thead><tbody>${rec.map(([p, v]) => `<tr><td><a class="parc" href="#/equipement/${esc(p)}">${esc(p)}</a></td><td>${esc(eq(p).depot || '—')}</td><td>${v}</td></tr>`).join('')}</tbody></table></div></div></div>`;
 }
 
 function carte(t, o = {}) {
