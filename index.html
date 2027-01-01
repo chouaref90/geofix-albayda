@@ -159,7 +159,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .piece{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #EDEFF3}.piece b{flex:1;font-weight:500}.piece button{width:40px;height:40px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:18px;cursor:pointer}.piece output{width:28px;text-align:center;font-weight:700}
 .photos{display:flex;flex-wrap:wrap;gap:10px}.photos figure{margin:0;position:relative}.photos img{width:112px;height:112px;object-fit:cover;border-radius:8px;display:block}.photos figure button{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(23,33,58,.8);color:#fff;cursor:pointer}
 .ajout{width:112px;height:112px;border:2px dashed #AEB8C8;border-radius:8px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--navy-2);font-weight:600;cursor:pointer;position:relative}.ajout input{position:absolute;inset:0;opacity:0;cursor:pointer}
-#sign{width:100%;max-width:460px;height:150px;border:1px dashed #9AA5B8;border-radius:8px;background:#fff;touch-action:none;display:block;cursor:crosshair}
 .pied{position:sticky;bottom:0;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;box-shadow:0 -6px 18px rgba(27,52,102,.08);z-index:3}
 
 /* ===== Approbation ===== */
@@ -176,7 +175,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .fi .z{padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:3px 20px}.fi .z.un{display:block}.fi .k{font-weight:600}
 .fi .tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px;padding:8px 10px}
 .fi .ph4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 10px}.fi .ph4 img{width:100%;height:110px;object-fit:cover;border:1px solid #999}
-.fi .vis{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #000}.fi .vis>div{padding:8px 10px;min-height:104px}.fi .vis>div+div{border-left:1px solid #000}.fi .vis img{height:58px;max-width:100%;display:block}
+.fi .vis{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #000}.fi .vis>div{padding:8px 10px;min-height:84px}.fi .vis>div+div{border-left:1px solid #000}.fi .vis img{height:58px;max-width:100%;display:block}
 .tampon{position:absolute;right:34px;bottom:30px;border:4px double var(--green);color:var(--green);font-weight:700;font-size:20px;padding:5px 14px;border-radius:6px;transform:rotate(-9deg);opacity:.88}
 .tampon.no{border-color:var(--red);color:var(--red)}.tampon.frais{animation:tampon .5s cubic-bezier(.2,1.5,.5,1) both}
 @keyframes tampon{from{transform:rotate(-24deg) scale(2.6);opacity:0}}
@@ -560,7 +559,7 @@ const LocalDB = {
     if (t.technicien_id !== av.technicien_id && ['a_valider','terminee'].includes(av.statut)) { Object.assign(t, av); throw Error('La fiche est déjà soumise : la tâche ne peut plus changer de technicien.'); }
     if (!t.technicien_id && ['affectee','en_cours','en_attente'].includes(t.statut)) t.statut = 'a_affecter';
     if (t.technicien_id && t.statut === 'a_affecter') t.statut = 'affectee';
-    if (t.technicien_id !== av.technicien_id) { this.log(t, t.technicien_id ? 'Affectée à ' + nom(t.technicien_id) : 'Affectation retirée'); const f = this.d.fiches.find(f => f.tache_id === id); if (f && t.technicien_id && ['brouillon','rejetee'].includes(f.statut)) { f.technicien_id = t.technicien_id; f.signature = ''; } }
+    if (t.technicien_id !== av.technicien_id) { this.log(t, t.technicien_id ? 'Affectée à ' + nom(t.technicien_id) : 'Affectation retirée'); const f = this.d.fiches.find(f => f.tache_id === id); if (f && t.technicien_id && ['brouillon','rejetee'].includes(f.statut)) { f.technicien_id = t.technicien_id; } }
     else if (t.statut !== av.statut) this.log(t, { affectee:'Remise à faire', annulee:'Tâche annulée' }[t.statut] || ST[t.statut][0]);
     this.garder();
   },
@@ -602,7 +601,8 @@ const LiveDB = {
   async statut(id, s, motif = '') { chk(await sb.rpc('gps_tache_statut', { p_id:id, p_statut:s, p_motif:motif })); },
   async directe(parc, type, titre) { return chk(await sb.rpc('gps_intervention_directe', { p_parc:parc, p_type:type, p_titre:titre })); },
   async detail(id) { return chk(await sb.from('gps_fiches').select('*').eq('id', id).single()); },
-  async enregistrer(p, soumettre) { return chk(await sb.rpc('gps_fiche_enregistrer', { p, p_soumettre:soumettre })); },
+  /* la base attend un signataire : le nom du technicien tient lieu de signature */
+  async enregistrer(p, soumettre) { return chk(await sb.rpc('gps_fiche_enregistrer', { p:{ ...p, signature:nom(S.taches.find(t => t.id === p.tache_id)?.technicien_id) }, p_soumettre:soumettre })); },
   async decider(id, ok, motif = '') { chk(await sb.rpc('gps_decider', { p_id:id, p_ok:ok, p_motif:motif })); },
   async sauverEquip(e, neuf) { chk(neuf ? await sb.from('gps_equipements').insert(e) : await sb.from('gps_equipements').update(e).eq('parc', e.parc)); },
   async sauverProfil({ id, nom, role, telephone, prefecture, actif }) { chk(await sb.from('gps_profils').update({ nom, role, telephone, prefecture, actif }).eq('id', id)); }
@@ -804,7 +804,7 @@ async function pSaisie(z, tid) {
   const t = S.taches.find(t => t.id === tid); if (!t || !['affectee','en_cours','en_attente'].includes(t.statut)) { E = null; z.innerHTML = `<div class="panel empty">Cette fiche n’est plus modifiable. <a href="#/fiches">Voir les fiches</a></div>`; return; }
   if (E?.tache_id !== tid) {
     const ex = ficheDe(tid); z.innerHTML = '<div class="empty">Chargement…</div>';
-    try { E = ex ? await DB.detail(ex.id) : { tache_id:tid, date_intervention:jour(), debut:heure(t.demarree_le ? new Date(t.demarree_le) : new Date()), fin:'', lieu:eq(t.parc).depot || '', panne:'', travaux:[], pieces:[], resultat:'', gps_apres:'', nouvel_imei:'', observations:'', photos:[], signature:'' }; } catch (e) { toast(e.message, true); return; }
+    try { E = ex ? await DB.detail(ex.id) : { tache_id:tid, date_intervention:jour(), debut:heure(t.demarree_le ? new Date(t.demarree_le) : new Date()), fin:'', lieu:eq(t.parc).depot || '', panne:'', travaux:[], pieces:[], resultat:'', gps_apres:'', nouvel_imei:'', observations:'', photos:[] }; } catch (e) { toast(e.message, true); return; }
     if (route()[1] !== tid) return;
   }
   const e = eq(t.parc), ch = (n, v, l, c = '', ty = 'radio') => `<label class="chip ${c}"><input type="${ty}" name="${n}" value="${esc(v)}" ${(ty === 'radio' ? E[n] === v : E[n].includes(v)) ? 'checked' : ''}><span>${esc(l)}</span></label>`;
@@ -818,23 +818,14 @@ async function pSaisie(z, tid) {
   <div class="panel bloc"><div class="ph"><h2>Résultat</h2></div><div class="pb"><div class="f"><span class="l">L’intervention</span><div class="chips">${ch('resultat', 'resolu', 'Résolu', 'ok')}${ch('resultat', 'partiel', 'Partiel', 'mi')}${ch('resultat', 'non_resolu', 'Non résolu', 'ko')}</div></div><div class="f"><span class="l">Le GPS après intervention</span><div class="chips">${ch('gps_apres', 'ok', 'Communique', 'ok')}${ch('gps_apres', 'ko', 'Ne communique pas', 'ko')}${ch('gps_apres', 'na', 'Non concerné')}</div></div>
     <div class="row"><div class="f"><label for="s7">Nouvel IMEI, si le boîtier a été remplacé</label><input id="s7" name="nouvel_imei" inputmode="numeric" maxlength="20" value="${esc(E.nouvel_imei)}"></div></div><div class="f"><label for="s8">Observations</label><textarea id="s8" name="observations">${esc(E.observations)}</textarea></div></div></div>
   <div class="panel bloc"><div class="ph"><h2>Photos</h2><span class="muted small">4 au maximum</span></div><div class="pb"><div class="photos" id="phs"></div></div></div>
-  <div class="panel bloc"><div class="ph"><h2>Signature du technicien</h2><button type="button" class="btn sm" data-a="effSign">Effacer</button></div><div class="pb"><canvas id="sign" width="920" height="300" aria-label="Zone de signature"></canvas></div></div>
   <div class="pied"><a class="btn" href="#/${resp() ? 'suivi' : 'mestaches'}">Retour</a><div class="actions"><button type="button" class="btn" data-a="brouillon">Enregistrer le brouillon</button><button type="button" class="btn p" data-a="soumettre">Soumettre pour approbation</button></div></div></form>`;
-  dessPieces(); dessPhotos(); preparerSignature();
+  dessPieces(); dessPhotos();
   $('#s6').onchange = ev => { const n = ev.target.value, x = E.pieces.find(p => p.nom === n); if (n) x ? x.qte++ : E.pieces.push({ nom:n, qte:1 }); ev.target.value = ''; dessPieces(); };
   const lire = () => { const d = new FormData($('#fs')); for (const k of ['date_intervention','debut','fin','lieu','panne','resultat','gps_apres','nouvel_imei','observations']) E[k] = (d.get(k) || '').toString().trim(); E.travaux = d.getAll('travaux'); }; $('#fs').addEventListener('input', lire); $('#fs').addEventListener('change', lire); $('#fs').onsubmit = ev => ev.preventDefault();
 }
 function dessPieces() { $('#pcs').innerHTML = E.pieces.map((p, i) => `<div class="piece"><b>${esc(p.nom)}</b><button type="button" data-a="piece" data-i="${i}" data-d="-1" aria-label="Retirer une unité">−</button><output>${p.qte}</output><button type="button" data-a="piece" data-i="${i}" data-d="1" aria-label="Ajouter une unité">+</button></div>`).join('') || '<p class="muted">Aucune pièce.</p>'; }
 function dessPhotos() { $('#phs').innerHTML = E.photos.map((p, i) => `<figure><img src="${esc(p)}" alt="Photo ${i + 1}"><button type="button" data-a="otePhoto" data-i="${i}" aria-label="Retirer la photo ${i + 1}">×</button></figure>`).join('') + (E.photos.length < 4 ? '<label class="ajout">Ajouter une photo<input type="file" accept="image/*" multiple id="fph"></label>' : ''); const f = $('#fph'); if (f) f.onchange = async () => { const moi = E; for (const x of [...f.files].slice(0, 4 - E.photos.length)) { try { const r = await reduire(x); if (moi.photos.length < 4) moi.photos.push(r); } catch (e) { toast('Cette photo ne peut pas être lue.', true); } } if (moi === E && $('#phs')) dessPhotos(); }; }
 function reduire(file) { return new Promise((ok, non) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const k = Math.min(1, 1000 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .62)); }; i.onerror = non; i.src = u; }); }
-function preparerSignature() {
-  const c = $('#sign'), x = c.getContext('2d'); let p = null; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#17213A';
-  if (E.signature) { const i = new Image(); i.onload = () => x.drawImage(i, 0, 0, 920, 300); i.src = E.signature; }
-  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 920 / r.width, (e.clientY - r.top) * 300 / r.height]; };
-  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); p = pt(e); x.beginPath(); x.moveTo(...p); x.lineTo(p[0] + .1, p[1]); x.stroke(); };
-  c.onpointermove = e => { if (!p) return; const q = pt(e); x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.stroke(); p = q; };
-  c.onpointerup = c.onpointercancel = () => { if (p) { p = null; E.signature = c.toDataURL('image/png'); } };
-}
 
 /* =================================================================
    7. Fiches, équipements, historique, équipe
@@ -855,7 +846,7 @@ function papier(f) {
     <h3>Pièces utilisées</h3><div class="z">${f.pieces.map(p => `<div>${p.qte} × ${esc(p.nom)}</div>`).join('') || '<div>Aucune</div>'}</div>
     <h3>Résultat</h3><div class="tr">${Object.entries(RES).map(([v, l]) => c(f.resultat === v, l)).join('')}${Object.entries(GA).map(([v, l]) => c(f.gps_apres === v, 'GPS : ' + l.toLowerCase())).join('')}</div><div class="z un" style="padding-top:0"><span class="k">Observations :</span> ${esc(f.observations || '—')}</div>
     ${f.photos.length ? `<h3>Photos</h3><div class="ph4">${f.photos.map((p, i) => `<img src="${esc(p)}" alt="Photo ${i + 1}">`).join('')}</div>` : ''}
-    <div class="vis"><div><div class="k">Technicien : ${esc(nom(f.technicien_id))}</div>${f.signature ? `<img src="${esc(f.signature)}" alt="Signature">` : ''}${f.soumise_le ? `<div>Soumise le ${fDH(f.soumise_le)}</div>` : ''}</div><div><div class="k">Responsable${f.decide_par ? ' : ' + esc(nom(f.decide_par)) : ''}</div>${f.decide_le && ['approuvee','rejetee'].includes(f.statut) ? `<div>${f.statut === 'approuvee' ? 'Visa' : 'Refus'} le ${fDH(f.decide_le)}</div>` : '<div>En attente de visa</div>'}${f.statut === 'rejetee' ? `<div>Motif : ${esc(f.motif_rejet)}</div>` : ''}</div></div>
+    <div class="vis"><div><div class="k">Technicien : ${esc(nom(f.technicien_id))}</div></div><div><div class="k">Responsable${f.decide_par ? ' : ' + esc(nom(f.decide_par)) : ''}</div>${f.decide_le && ['approuvee','rejetee'].includes(f.statut) ? `<div>${f.statut === 'approuvee' ? 'Visa' : 'Refus'} le ${fDH(f.decide_le)}</div>` : '<div>En attente de visa</div>'}${f.statut === 'rejetee' ? `<div>Motif : ${esc(f.motif_rejet)}</div>` : ''}</div></div>
     ${f.statut === 'approuvee' ? `<div class="tampon ${S.tampon === f.id ? 'frais' : ''}">APPROUVÉE</div>` : f.statut === 'rejetee' ? '<div class="tampon no">REFUSÉE</div>' : ''}</div></div>`;
 }
 async function pFiche(z, id) {
@@ -948,11 +939,10 @@ const A = {
   attente(b) { demander('Mettre en attente', 'Motif', 'Mettre en attente', ['Pièce non disponible','Véhicule en circulation','Chariot introuvable','Véhicule en panne'], m => agir(() => DB.statut(b.dataset.id, 'en_attente', m), 'Tâche mise en attente.')); },
   directe(b) { fenetre('Intervention non prévue', blocParc('Équipement') + `<div class="f"><label for="di">Type de problème</label><select id="di" name="type">${opts(TYPES, 'Batterie')}</select></div>`, fermerBtn + '<button class="btn p">Commencer la fiche</button>'); const c = choixParc(false, b.dataset.parc ? [b.dataset.parc] : []); dlg.valider = async d => { const [p] = c; if (!p) return toast('Choisissez l’équipement.', true); const id = await agir(() => DB.directe(p, d.type, TITRE[d.type] || d.type)); if (id) { dlg.close(); aller('saisie', id); } }; },
   piece(b) { const p = E.pieces[b.dataset.i]; p.qte += +b.dataset.d; if (p.qte < 1) E.pieces.splice(b.dataset.i, 1); dessPieces(); }, otePhoto(b) { E.photos.splice(b.dataset.i, 1); dessPhotos(); },
-  effSign() { E.signature = ''; $('#sign').getContext('2d').clearRect(0, 0, 920, 300); },
   async brouillon() { const moi = E; if (await agir(async () => { await DB.enregistrer(moi, false); E = null; }, 'Brouillon enregistré.')) aller(resp() ? 'suivi' : 'mestaches'); },
   async soumettre() {
     if (!E.fin) { E.fin = heure(); $('#s3').value = E.fin; }
-    const m = [[!E.date_intervention, 'la date'], [!E.travaux.length, 'les travaux réalisés'], [!E.resultat, 'le résultat'], [!E.gps_apres, 'l’état du GPS'], [!E.signature, 'votre signature']].filter(x => x[0]).map(x => x[1]); if (m.length) return toast('Il manque : ' + m.join(', ') + '.', true);
+    const m = [[!E.date_intervention, 'la date'], [!E.travaux.length, 'les travaux réalisés'], [!E.resultat, 'le résultat'], [!E.gps_apres, 'l’état du GPS']].filter(x => x[0]).map(x => x[1]); if (m.length) return toast('Il manque : ' + m.join(', ') + '.', true);
     if (E.nouvel_imei && !/^\d{12}$|^\d{15}$/.test(E.nouvel_imei)) return toast('L’IMEI doit contenir 15 chiffres (ou 12 pour certains boîtiers).', true);
     const moi = E; if (await agir(async () => { await DB.enregistrer(moi, true); E = null; }, 'Fiche soumise. Le responsable va la contrôler.')) aller(resp() ? 'approbation' : 'mestaches');
   },
